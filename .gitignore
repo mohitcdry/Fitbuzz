@@ -1,3 +1,9 @@
+## ── Large media files ─────────────────────────────────────────────────────
+wwwroot/videos/
+*.mp4
+*.mov
+*.avi
+
 ## ── Secrets (NEVER commit these) ─────────────────────────────────────────
 appsettings.Secrets.json
 appsettings.*.Secret.json
@@ -29,3 +35,6 @@ Thumbs.db
 
 ## ── dotnet publish output ─────────────────────────────────────────────────
 publish/
+
+## -- md files
+*.md
