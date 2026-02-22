@@ -1,0 +1,37 @@
+﻿@{ ViewData["Title"] = "Privacy Policy"; }
+
+<section class="fh-page-hero">
+    <div class="container">
+        <nav class="fh-breadcrumb mb-3"><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li><li class="breadcrumb-item active">Privacy</li></ol></nav>
+        <h1>Privacy <span class="text-fh-green">Policy</span></h1>
+        <p>Last updated: January 1, 2026</p>
+    </div>
+</section>
+
+<section class="section-pad bg-fh-light">
+    <div class="container" style="max-width:860px;">
+        <div style="background:#fff;border-radius:var(--fh-radius);padding:48px;box-shadow:var(--fh-shadow);">
+            <p style="color:var(--fh-muted);line-height:1.8;margin-bottom:32px;">
+                APU FitnessHub ("we", "us", "our") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our platform.
+            </p>
+            @foreach (var (title, content) in new[]{
+                ("Information We Collect","We collect information you provide directly to us, such as your name, email address, profile details, fitness goals, and payment information. We also automatically collect usage data, device information, and cookies."),
+                ("How We Use Your Information","We use collected information to: provide and maintain our services, personalise your experience, process transactions, send updates and promotional communications (with your consent), and improve our platform."),
+                ("Data Sharing","We do not sell, trade, or rent your personal data to third parties. We may share information with trusted service providers who assist us in operating our website, provided they agree to keep it confidential."),
+                ("Google Authentication","If you sign in with Google, we receive your public profile information (name, email, profile picture) from Google. We store only what is necessary to create and manage your account."),
+                ("Cookies","We use cookies to enhance your experience. You can instruct your browser to refuse all cookies, though this may affect service functionality."),
+                ("Data Security","We implement appropriate technical and organisational measures to protect your data. However, no method of transmission over the internet is 100% secure."),
+                ("Your Rights","You have the right to access, correct, or delete your personal data. Contact us at privacy@fitnesshub.apu.edu.my to exercise these rights."),
+                ("Contact Us","If you have any questions about this Privacy Policy, please contact us through the Contact page or email privacy@fitnesshub.apu.edu.my."),
+            })
+            {
+                <div class="mb-4">
+                    <h5 style="color:var(--fh-dark);font-weight:700;">@title</h5>
+                    <p style="color:var(--fh-muted);line-height:1.8;margin:0;">@content</p>
+                </div>
+                <hr style="border-color:var(--fh-border);" />
+            }
+        </div>
+    </div>
+</section>
+

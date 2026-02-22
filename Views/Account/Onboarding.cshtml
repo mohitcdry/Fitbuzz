@@ -1,0 +1,197 @@
+@model FitnessHub.ViewModels.OnboardingViewModel
+@{ ViewData["Title"] = "Welcome — Personalise Your Experience"; Layout = "_Layout"; }
+
+<style>
+.ob-step    { display:none; }
+.ob-step.active { display:block; }
+.ob-option  { cursor:pointer; border:2px solid var(--fh-border);border-radius:14px;padding:20px 18px;text-align:center;transition:all .2s;background:#fff; }
+.ob-option:hover { border-color:var(--fh-green);transform:translateY(-2px);box-shadow:0 8px 24px rgba(46,204,113,.12); }
+.ob-option.selected { border-color:var(--fh-green);background:rgba(46,204,113,.06); }
+.ob-option.selected .ob-check { opacity:1; }
+.ob-check   { opacity:0;transition:opacity .2s;color:var(--fh-green);font-size:.9rem;font-weight:700;margin-top:6px; }
+.ob-icon    { font-size:2.2rem;margin-bottom:10px; }
+.ob-label   { font-weight:700;font-size:.9rem;color:var(--fh-dark); }
+.ob-desc    { font-size:.78rem;color:var(--fh-muted);margin-top:3px; }
+.ob-progress-bar { height:4px;background:#e9ecef;border-radius:4px;overflow:hidden;margin-bottom:32px; }
+.ob-progress-fill { height:100%;background:var(--fh-green);border-radius:4px;transition:width .4s ease; }
+</style>
+
+<section class="fh-page-hero">
+    <div class="container">
+        <h1>Let's <span>Set You Up</span></h1>
+        <p>4 quick questions so your AI Coach knows exactly how to help you.</p>
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container" style="max-width:680px;">
+        <div class="ob-progress-bar">
+            <div class="ob-progress-fill" id="ob-prog" style="width:25%;"></div>
+        </div>
+        <p id="ob-step-label" style="color:var(--fh-muted);font-size:.85rem;text-align:center;margin-bottom:28px;">Step 1 of 4</p>
+
+        <form asp-action="Onboarding" method="post" id="ob-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="FitnessGoal"       id="hid-goal"    />
+            <input type="hidden" asp-for="ExperienceLevel"   id="hid-level"   />
+            <input type="hidden" asp-for="WorkoutPreference" id="hid-workout" />
+            <input type="hidden" asp-for="DietaryPreference" id="hid-diet"    />
+
+            <!-- ── Step 1: Goal ── -->
+            <div class="ob-step active" id="step-1">
+                <h4 class="fw-800 text-center mb-4" style="color:var(--fh-dark);">What's your primary fitness goal?</h4>
+                <div class="row g-3">
+                    @foreach (var opt in new[] {
+                        new { val="Build Muscle",       icon="💪", desc="Gain strength & size" },
+                        new { val="Lose Weight",        icon="🔥", desc="Burn fat & slim down" },
+                        new { val="Stay Active",        icon="🏃", desc="Keep moving, feel great" },
+                        new { val="Improve Endurance",  icon="🚴", desc="Boost cardio & stamina" }
+                    })
+                    {
+                        <div class="col-6">
+                            <div class="ob-option" onclick="pick(this,'hid-goal','@opt.val')">
+                                <div class="ob-icon">@opt.icon</div>
+                                <div class="ob-label">@opt.val</div>
+                                <div class="ob-desc">@opt.desc</div>
+                                <div class="ob-check"><i class="fas fa-circle-check me-1"></i>Selected</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="text-center mt-4">
+                    <button type="button" class="btn-fh" style="padding:13px 40px;" onclick="nextStep(2)" disabled id="btn-next-1">
+                        Next <i class="fas fa-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Step 2: Experience ── -->
+            <div class="ob-step" id="step-2">
+                <h4 class="fw-800 text-center mb-4" style="color:var(--fh-dark);">What's your experience level?</h4>
+                <div class="row g-3 justify-content-center">
+                    @foreach (var opt in new[] {
+                        new { val="Beginner",     icon="🌱", desc="Under 1 year training" },
+                        new { val="Intermediate", icon="⚡", desc="1–3 years training" },
+                        new { val="Advanced",     icon="🏆", desc="3+ years training" }
+                    })
+                    {
+                        <div class="col-sm-4">
+                            <div class="ob-option" onclick="pick(this,'hid-level','@opt.val')">
+                                <div class="ob-icon">@opt.icon</div>
+                                <div class="ob-label">@opt.val</div>
+                                <div class="ob-desc">@opt.desc</div>
+                                <div class="ob-check"><i class="fas fa-circle-check me-1"></i>Selected</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <button type="button" class="btn-fh-outline" style="padding:13px 30px;" onclick="prevStep(1)">
+                        <i class="fas fa-arrow-left me-1"></i> Back
+                    </button>
+                    <button type="button" class="btn-fh" style="padding:13px 30px;" onclick="nextStep(3)" disabled id="btn-next-2">
+                        Next <i class="fas fa-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Step 3: Workout Preference ── -->
+            <div class="ob-step" id="step-3">
+                <h4 class="fw-800 text-center mb-4" style="color:var(--fh-dark);">Where do you prefer to train?</h4>
+                <div class="row g-3 justify-content-center">
+                    @foreach (var opt in new[] {
+                        new { val="At Home",     icon="🏠", desc="No equipment needed" },
+                        new { val="At Gym",      icon="🏋️", desc="Full equipment access" },
+                        new { val="Mix of Both", icon="🔄", desc="Flexible, any setting" }
+                    })
+                    {
+                        <div class="col-sm-4">
+                            <div class="ob-option" onclick="pick(this,'hid-workout','@opt.val')">
+                                <div class="ob-icon">@opt.icon</div>
+                                <div class="ob-label">@opt.val</div>
+                                <div class="ob-desc">@opt.desc</div>
+                                <div class="ob-check"><i class="fas fa-circle-check me-1"></i>Selected</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <button type="button" class="btn-fh-outline" style="padding:13px 30px;" onclick="prevStep(2)">
+                        <i class="fas fa-arrow-left me-1"></i> Back
+                    </button>
+                    <button type="button" class="btn-fh" style="padding:13px 30px;" onclick="nextStep(4)" disabled id="btn-next-3">
+                        Next <i class="fas fa-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Step 4: Diet ── -->
+            <div class="ob-step" id="step-4">
+                <h4 class="fw-800 text-center mb-4" style="color:var(--fh-dark);">Any dietary preference?</h4>
+                <div class="row g-3">
+                    @foreach (var opt in new[] {
+                        new { val="No Restriction", icon="🍽️", desc="Eat anything" },
+                        new { val="Vegetarian",     icon="🥗", desc="No meat" },
+                        new { val="Vegan",          icon="🌿", desc="No animal products" },
+                        new { val="Halal",          icon="🌙", desc="Halal certified" }
+                    })
+                    {
+                        <div class="col-6">
+                            <div class="ob-option" onclick="pick(this,'hid-diet','@opt.val')">
+                                <div class="ob-icon">@opt.icon</div>
+                                <div class="ob-label">@opt.val</div>
+                                <div class="ob-desc">@opt.desc</div>
+                                <div class="ob-check"><i class="fas fa-circle-check me-1"></i>Selected</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <button type="button" class="btn-fh-outline" style="padding:13px 30px;" onclick="prevStep(3)">
+                        <i class="fas fa-arrow-left me-1"></i> Back
+                    </button>
+                    <button type="submit" class="btn-fh" style="padding:13px 40px;" disabled id="btn-submit">
+                        <i class="fas fa-rocket me-1"></i> Start My Journey
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+var currentStep = 1;
+var picks = {};
+
+function pick(el, hidId, val) {
+    var container = el.closest('.ob-step');
+    container.querySelectorAll('.ob-option').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    document.getElementById(hidId).value = val;
+    picks[hidId] = val;
+    var stepNum = currentStep;
+    var nextBtn = document.getElementById('btn-next-' + stepNum) || document.getElementById('btn-submit');
+    if (nextBtn) nextBtn.removeAttribute('disabled');
+}
+
+function nextStep(n) {
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    currentStep = n;
+    document.getElementById('step-' + n).classList.add('active');
+    updateProgress();
+}
+
+function prevStep(n) {
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    currentStep = n;
+    document.getElementById('step-' + n).classList.add('active');
+    updateProgress();
+}
+
+function updateProgress() {
+    document.getElementById('ob-prog').style.width = (currentStep * 25) + '%';
+    document.getElementById('ob-step-label').textContent = 'Step ' + currentStep + ' of 4';
+}
+</script>
+}

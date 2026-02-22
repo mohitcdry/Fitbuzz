@@ -1,0 +1,53 @@
+@{ ViewData["Title"] = "Testimonials"; }
+
+<section class="fh-page-hero">
+    <div class="container">
+        <nav class="fh-breadcrumb mb-3"><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li><li class="breadcrumb-item active">Testimonials</li></ol></nav>
+        <h1>Member <span class="text-fh-green">Stories</span></h1>
+        <p>Real results from real APU students. See what FitnessHub has done for them.</p>
+    </div>
+</section>
+
+<section class="section-pad bg-fh-light">
+    <div class="container">
+        <div class="row g-4">
+            @{
+                var testimonials = new[]{
+                    ("Presha Tamang","CS Year 2","https://randomuser.me/api/portraits/women/25.jpg","Lost 8kg in 2 months","FitnessHub completely changed my lifestyle. The trainers are incredibly supportive and the AI plan was perfectly tailored to my schedule.",5),
+                    ("Arjun Sharma","BIT Year 3","https://randomuser.me/api/portraits/men/36.jpg","Gained 5kg muscle mass","I came in as a complete beginner. The community welcomed me instantly and the structured programs made progress feel inevitable.",5),
+                    ("Sarah Lim","Business Year 1","https://randomuser.me/api/portraits/women/42.jpg","Now runs 5km daily","The flexible class schedule is perfect for students. I can always find a session that fits around my lectures.",5),
+                    ("Ravi Kumar","Engineering Year 4","https://randomuser.me/api/portraits/men/58.jpg","Reduced stress levels","Exam season used to destroy me mentally. The yoga and mindfulness classes at FitnessHub are genuinely life-changing.",4),
+                    ("Ayla Ong","Psychology Year 2","https://randomuser.me/api/portraits/women/63.jpg","Fitter than ever before","I never thought I'd enjoy working out until I joined FitnessHub. The group classes make it social and fun!",5),
+                    ("James Thompson","IT Year 3","https://randomuser.me/api/portraits/men/22.jpg","Personal best every week","The AI-generated workout plan keeps me challenged without being overwhelming. Absolutely worth the premium.",5),
+                };
+            }
+            @foreach (var (name, year, img, achievement, quote, stars) in testimonials)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="fh-card h-100 p-4">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <img src="@img" alt="@name" class="rounded-circle" style="width:60px;height:60px;object-fit:cover;border:3px solid var(--fh-green);" />
+                            <div>
+                                <div style="font-weight:700;color:var(--fh-dark);">@name</div>
+                                <div style="font-size:.82rem;color:var(--fh-muted);">@year</div>
+                            </div>
+                        </div>
+                        <span class="fh-badge fh-badge-green mb-3"><i class="fas fa-trophy me-1"></i>@achievement</span>
+                        <p style="color:#555;line-height:1.7;font-size:.95rem;">"@quote"</p>
+                        <div class="mt-auto pt-3 text-fh-green">
+                            @for (int s = 0; s < stars; s++) { <i class="fas fa-star" style="font-size:.85rem;"></i> }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="fh-cta text-center">
+    <div class="container">
+        <h2>Write Your Own Success Story</h2>
+        <p class="mt-2 mb-5">Join FitnessHub today and start your transformation journey.</p>
+        <a asp-controller="Account" asp-action="Register" class="btn-fh-light"><i class="fas fa-bolt"></i> Get Started Free</a>
+    </div>
+</section>

@@ -1,0 +1,50 @@
+@model FitnessHub.ViewModels.AdminMembershipViewModel
+@{ ViewData["Title"] = "Edit Plan"; ViewData["AdminPage"] = "Edit Plan"; }
+
+<partial name="_AdminHeader" />
+
+<div class="container" style="max-width:680px;padding-bottom:80px;">
+    <div class="fh-form-card">
+        <h5 class="fw-700 mb-4" style="color:var(--fh-dark);"><i class="fas fa-pen text-fh-green me-2"></i>Edit Plan #@Model.Id</h5>
+        <form asp-action="EditPlan" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3" style="border-radius:10px;font-size:.9rem;"></div>
+            <div class="mb-3">
+                <label asp-for="Title" class="fh-form-label"></label>
+                <input asp-for="Title" class="fh-form-control form-control" />
+                <span asp-validation-for="Title" class="text-danger" style="font-size:.82rem;"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Price" class="fh-form-label">Price (RM)</label>
+                    <input asp-for="Price" type="number" step="0.01" class="fh-form-control form-control" />
+                    <span asp-validation-for="Price" class="text-danger" style="font-size:.82rem;"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Duration" class="fh-form-label">Duration</label>
+                    <select asp-for="Duration" class="fh-form-control form-control form-select">
+                        <option value="1">1 Month</option>
+                        <option value="2">2 Months</option>
+                        <option value="3">3 Months</option>
+                        <option value="6">6 Months</option>
+                        <option value="12">12 Months (1 Year)</option>
+                        <option value="24">24 Months (2 Years)</option>
+                    </select>
+                    <span asp-validation-for="Duration" class="text-danger" style="font-size:.82rem;"></span>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Description" class="fh-form-label"></label>
+                <textarea asp-for="Description" class="fh-form-control form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger" style="font-size:.82rem;"></span>
+            </div>
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn-fh"><i class="fas fa-save"></i> Update Plan</button>
+                <a asp-action="MembershipPlans" class="btn-fh-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

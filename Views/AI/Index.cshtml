@@ -1,0 +1,445 @@
+﻿@model FitnessHub.ViewModels.AIRequestViewModel
+@{ ViewData["Title"] = "AI Coach"; }
+
+<style>
+/* â”€â”€ Chat Layout â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+.ai-shell {
+    display: flex; gap: 0; height: calc(100vh - 140px); min-height: 520px;
+    background: #f8f9fa; border-top: 1px solid var(--fh-border);
+}
+/* Setup sidebar */
+.ai-setup {
+    width: 340px; flex-shrink: 0; background: #fff;
+    border-right: 1px solid var(--fh-border);
+    overflow-y: auto; padding: 24px 22px;
+    transition: width .3s, padding .3s, opacity .3s;
+}
+.ai-setup.collapsed { width: 0; padding: 0; overflow: hidden; opacity: 0; }
+/* Chat pane */
+.ai-chat { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ai-messages {
+    flex: 1; overflow-y: auto; padding: 24px 28px;
+    display: flex; flex-direction: column; gap: 18px;
+}
+.ai-msg { display: flex; gap: 12px; align-items: flex-start; }
+.ai-msg.user { flex-direction: row-reverse; }
+.ai-avatar {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 800;
+}
+.ai-avatar.bot  { background: linear-gradient(135deg,var(--fh-green),#27ae60); color: #fff; }
+.ai-avatar.user { background: var(--fh-navy); color: #fff; }
+.ai-bubble {
+    max-width: 72%; padding: 14px 18px; border-radius: 16px;
+    line-height: 1.65; font-size: .9rem;
+}
+.ai-msg.bot  .ai-bubble { background: #fff; border: 1px solid var(--fh-border); border-top-left-radius: 4px; }
+.ai-msg.user .ai-bubble { background: var(--fh-green); color: #fff; border-top-right-radius: 4px; }
+/* Markdown inside bot bubble */
+.ai-bubble h2,.ai-bubble h3 { font-size: 1rem; font-weight: 700; margin: 14px 0 6px; color: var(--fh-dark); border-bottom: 1px solid var(--fh-border); padding-bottom: 4px; }
+.ai-bubble h4 { font-size: .9rem; font-weight: 700; margin: 10px 0 4px; color: var(--fh-dark); }
+.ai-bubble ul { padding-left: 18px; margin: 6px 0 8px; }
+.ai-bubble li { margin-bottom: 3px; }
+.ai-bubble strong { color: var(--fh-dark); }
+.ai-bubble table { width: 100%; border-collapse: collapse; font-size: .82rem; margin: 8px 0; }
+.ai-bubble th { background: var(--fh-green); color: #fff; padding: 6px 10px; text-align: left; }
+.ai-bubble td { padding: 6px 10px; border-bottom: 1px solid #e9ecef; }
+.ai-bubble blockquote { background: #fffbea; border-left: 3px solid #f39c12; padding: 8px 12px; border-radius: 6px; margin: 8px 0; font-size: .82rem; color: #856404; }
+.ai-bubble p { margin-bottom: 6px; }
+.ai-bubble:last-child p:last-child { margin-bottom: 0; }
+/* Typing indicator */
+.typing-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--fh-green); animation: tdot 1.2s infinite; margin: 0 2px; }
+.typing-dot:nth-child(2) { animation-delay: .2s; }
+.typing-dot:nth-child(3) { animation-delay: .4s; }
+@@keyframes tdot { 0%,80%,100%{opacity:.2;transform:scale(.8);} 40%{opacity:1;transform:scale(1.1);} }
+/* Input bar */
+.ai-input-bar {
+    padding: 14px 20px; background: #fff; border-top: 1px solid var(--fh-border);
+    display: flex; gap: 10px; align-items: flex-end;
+}
+.ai-input-bar textarea {
+    flex: 1; resize: none; border: 2px solid var(--fh-border); border-radius: 12px;
+    padding: 11px 14px; font-size: .9rem; line-height: 1.4; max-height: 120px;
+    outline: none; font-family: inherit; transition: border-color .2s;
+}
+.ai-input-bar textarea:focus { border-color: var(--fh-green); }
+.ai-send-btn {
+    background: var(--fh-green); border: none; border-radius: 10px;
+    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; transition: background .2s, transform .1s;
+}
+.ai-send-btn:hover { background: #27ae60; transform: scale(1.05); }
+.ai-send-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+.ai-send-btn svg { width: 18px; height: 18px; fill: #fff; }
+/* Collapse toggle */
+.ai-collapse-btn {
+    position: absolute; top: 16px; left: 10px; z-index: 10;
+    background: #fff; border: 1px solid var(--fh-border); border-radius: 8px;
+    padding: 6px 10px; cursor: pointer; font-size: .8rem; color: var(--fh-muted);
+    display: none;
+}
+/* Empty state */
+.ai-empty {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; padding: 40px;
+}
+.ai-empty i { font-size: 3rem; color: var(--fh-green); margin-bottom: 16px; opacity: .6; }
+/* Responsive */
+@@media (max-width: 767px) {
+    .ai-shell { flex-direction: column; height: auto; }
+    .ai-setup { width: 100% !important; border-right: none; border-bottom: 1px solid var(--fh-border); }
+    .ai-setup.collapsed { height: 0; padding: 0; overflow: hidden; opacity: 0; display: none; }
+    .ai-messages { min-height: 300px; max-height: 50vh; }
+    .ai-bubble { max-width: 90%; }
+}
+</style>
+
+<section class="fh-page-hero" style="padding:32px 0;">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+            <div class="d-inline-flex align-items-center gap-2 mb-2" style="background:rgba(46,204,113,.15);border-radius:20px;padding:5px 14px;">
+                <i class="fas fa-robot text-fh-green" style="font-size:.85rem;"></i>
+                <span style="color:var(--fh-green);font-size:.82rem;font-weight:700;">Powered by GPT-4o mini</span>
+            </div>
+            <h1 style="font-size:1.8rem;margin:0;">AI <span>Coach</span></h1>
+        </div>
+        <div style="font-size:.85rem;color:rgba(255,255,255,.7);max-width:320px;text-align:right;">
+            Fill in your profile then ask anything â€” or just start chatting.
+        </div>
+    </div>
+</section>
+
+<div class="ai-shell" style="position:relative;">
+
+    <!-- â”€â”€ Setup Sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <div class="ai-setup" id="setup-panel">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h6 class="fw-700 mb-0" style="color:var(--fh-dark);font-size:.9rem;">
+                <i class="fas fa-sliders text-fh-green me-1"></i> My Profile
+            </h6>
+            <button onclick="collapseSetup()" style="background:none;border:none;font-size:.75rem;color:var(--fh-muted);cursor:pointer;padding:4px 8px;border-radius:6px;">
+                Hide <i class="fas fa-chevron-left ms-1"></i>
+            </button>
+        </div>
+
+        <div class="mb-3">
+            <label class="fh-form-label" style="font-size:.78rem;">Plan Type</label>
+            <div class="d-flex gap-2 flex-wrap" id="plan-type-btns">
+                @foreach (var pt in new[]{"Workout","Diet","Both"})
+                {
+                    <button type="button" class="plan-type-btn"
+                            data-val="@pt"
+                            onclick="selectPlanType(this)"
+                            style="padding:6px 14px;border-radius:20px;border:2px solid var(--fh-border);background:#fff;font-size:.8rem;font-weight:700;color:var(--fh-dark);cursor:pointer;transition:all .15s;@(pt == Model.PlanType ? "border-color:var(--fh-green);background:rgba(46,204,113,.08);" : "")">
+                        @pt
+                    </button>
+                }
+            </div>
+            <input type="hidden" id="inp-plan-type" value="@Model.PlanType" />
+        </div>
+
+        <div class="row g-2 mb-2">
+            <div class="col-4">
+                <label class="fh-form-label" style="font-size:.78rem;">Age</label>
+                <input id="inp-age" type="number" class="fh-form-control form-control form-control-sm"
+                       placeholder="25" min="13" max="90" value="@(Model.Age > 0 ? Model.Age.ToString() : "")" />
+            </div>
+            <div class="col-4">
+                <label class="fh-form-label" style="font-size:.78rem;">Weight (kg)</label>
+                <input id="inp-weight" type="number" class="fh-form-control form-control form-control-sm"
+                       placeholder="70" step="0.1" value="@(Model.WeightKg > 0 ? Model.WeightKg.ToString() : "")" />
+            </div>
+            <div class="col-4">
+                <label class="fh-form-label" style="font-size:.78rem;">Height (cm)</label>
+                <input id="inp-height" type="number" class="fh-form-control form-control form-control-sm"
+                       placeholder="170" value="@(Model.HeightCm > 0 ? Model.HeightCm.ToString() : "")" />
+            </div>
+        </div>
+
+        <div class="mb-2">
+            <label class="fh-form-label" style="font-size:.78rem;">Goal</label>
+            <select id="inp-goal" class="fh-form-control form-select form-select-sm">
+                <option value="Build Muscle">Build Muscle</option>
+                <option value="Lose Weight">Lose Weight</option>
+                <option value="Stay Active">Stay Active</option>
+                <option value="Improve Endurance">Improve Endurance</option>
+            </select>
+        </div>
+
+        <div class="mb-2">
+            <label class="fh-form-label" style="font-size:.78rem;">Experience</label>
+            <select id="inp-experience" class="fh-form-control form-select form-select-sm">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="fh-form-label" style="font-size:.78rem;">Diet / Notes <span style="font-weight:400;color:var(--fh-muted);">(optional)</span></label>
+            <textarea id="inp-conditions" class="fh-form-control form-control form-control-sm"
+                      rows="2" placeholder="e.g. Halal, no equipment, knee injuryâ€¦">@Model.ExistingConditions</textarea>
+        </div>
+
+        <button onclick="generatePlan()" class="btn-fh w-100 justify-content-center" style="padding:11px;font-size:.88rem;">
+            <i class="fas fa-wand-magic-sparkles me-1"></i> Generate My Plan
+        </button>
+
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--fh-border);">
+            <p style="font-size:.75rem;color:var(--fh-muted);margin-bottom:8px;font-weight:700;">Quick prompts:</p>
+            @foreach (var q in new[]{
+                "What can I substitute for squats?",
+                "How many calories should I eat to lose weight?",
+                "Give me a 10-minute morning workout"
+            })
+            {
+                <button type="button" onclick="sendQuick('@q')"
+                        style="display:block;width:100%;text-align:left;background:#f8f9fa;border:1px solid var(--fh-border);border-radius:8px;padding:7px 10px;margin-bottom:6px;font-size:.78rem;color:var(--fh-dark);cursor:pointer;transition:background .15s;">
+                    <i class="fas fa-bolt text-fh-green me-1"></i>@q
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- â”€â”€ Chat Pane â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <div class="ai-chat" style="position:relative;">
+
+        <!-- Expand button (when sidebar collapsed) -->
+        <button id="expand-btn" onclick="expandSetup()"
+                style="display:none;position:absolute;top:12px;left:12px;z-index:5;background:#fff;border:1px solid var(--fh-border);border-radius:8px;padding:6px 12px;font-size:.78rem;font-weight:700;cursor:pointer;color:var(--fh-dark);">
+            <i class="fas fa-sliders me-1 text-fh-green"></i> Profile
+        </button>
+
+        <!-- Messages -->
+        <div class="ai-messages" id="ai-messages">
+            <div class="ai-empty" id="ai-empty">
+                <i class="fas fa-robot"></i>
+                <h6 class="fw-700" style="color:var(--fh-dark);margin-bottom:8px;">Your AI Coach is ready</h6>
+                <p style="color:var(--fh-muted);font-size:.88rem;max-width:280px;">
+                    Fill in your profile and click <strong>Generate My Plan</strong>, or just type a question below.
+                </p>
+            </div>
+        </div>
+
+        <!-- Token (hidden) -->
+        <form id="csrf-form" style="display:none;">@Html.AntiForgeryToken()</form>
+
+        <!-- Input bar -->
+        <div class="ai-input-bar">
+            <textarea id="ai-input" rows="1" placeholder="Ask your AI coach anythingâ€¦ e.g. 'I tweaked my knee, what should I do today?'"
+                      onkeydown="handleKey(event)" oninput="autoGrow(this)"></textarea>
+            <button class="ai-send-btn" id="send-btn" onclick="sendUserMessage()" title="Send">
+                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+<script>
+var conversationHistory = [];
+var isStreaming = false;
+
+// Pre-fill selects from server model 
+(function() {
+    var goalEl  = document.getElementById('inp-goal');
+    var expEl   = document.getElementById('inp-experience');
+    if (goalEl)  goalEl.value  = '@Html.Raw(Model.Goal)';
+    if (expEl)   expEl.value   = '@Html.Raw(Model.ExperienceLevel)';
+})();
+
+// â”€â”€ Setup auto-grow textarea â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function autoGrow(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendUserMessage(); }
+}
+
+// â”€â”€ Plan type selector â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function selectPlanType(btn) {
+    document.querySelectorAll('.plan-type-btn').forEach(function(b) {
+        b.style.borderColor = 'var(--fh-border)';
+        b.style.background  = '#fff';
+    });
+    btn.style.borderColor = 'var(--fh-green)';
+    btn.style.background  = 'rgba(46,204,113,.08)';
+    document.getElementById('inp-plan-type').value = btn.dataset.val;
+}
+
+// â”€â”€ Sidebar collapse â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function collapseSetup() {
+    document.getElementById('setup-panel').classList.add('collapsed');
+    document.getElementById('expand-btn').style.display = 'block';
+}
+function expandSetup() {
+    document.getElementById('setup-panel').classList.remove('collapsed');
+    document.getElementById('expand-btn').style.display = 'none';
+}
+
+// â”€â”€ Generate plan from profile form â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function generatePlan() {
+    var age        = document.getElementById('inp-age').value.trim();
+    var weight     = document.getElementById('inp-weight').value.trim();
+    var height     = document.getElementById('inp-height').value.trim();
+    var goal       = document.getElementById('inp-goal').value;
+    var planType   = document.getElementById('inp-plan-type').value;
+    var experience = document.getElementById('inp-experience').value;
+    var conditions = document.getElementById('inp-conditions').value.trim();
+
+    if (!age || !weight || !height) {
+        alert('Please fill in Age, Weight and Height first.');
+        return;
+    }
+
+    var dietNote   = conditions ? ' They have notes: ' + conditions + '.' : '';
+    var msg = 'Create a 7-day ' + planType.toLowerCase() + ' plan for a ' + experience.toLowerCase() +
+              ' ' + age + '-year-old, ' + weight + ' kg, ' + height + ' cm person whose goal is ' +
+              '"' + goal + '".' + dietNote;
+
+    // Clear history and start fresh
+    conversationHistory = [];
+    sendMessage(msg, true);
+    collapseSetup();
+}
+
+// â”€â”€ Quick prompts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function sendQuick(text) {
+    document.getElementById('ai-input').value = text;
+    sendUserMessage();
+}
+
+// â”€â”€ User types and sends â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function sendUserMessage() {
+    var input = document.getElementById('ai-input');
+    var text  = input.value.trim();
+    if (!text || isStreaming) return;
+    input.value = '';
+    input.style.height = 'auto';
+    sendMessage(text, false);
+}
+
+// â”€â”€ Core send + stream â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function sendMessage(text, isGenerate) {
+    if (isStreaming) return;
+    isStreaming = true;
+    document.getElementById('send-btn').disabled = true;
+
+    // Hide empty state
+    var emptyEl = document.getElementById('ai-empty');
+    if (emptyEl) emptyEl.style.display = 'none';
+
+    var messages = document.getElementById('ai-messages');
+
+    // Add user bubble (not shown for auto-generated prompts)
+    if (!isGenerate) {
+        var userBubble = createBubble('user', text);
+        messages.appendChild(userBubble);
+        conversationHistory.push({ role: 'user', content: text });
+    }
+
+    // Add bot typing indicator
+    var botBubble = createBubble('bot', '');
+    botBubble.querySelector('.ai-bubble').innerHTML =
+        '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+    messages.appendChild(botBubble);
+    scrollToBottom();
+
+    // Build form data
+    var token    = document.querySelector('[name=__RequestVerificationToken]').value;
+    var histJson = conversationHistory.length ? JSON.stringify(conversationHistory) : null;
+
+    var formData = new FormData();
+    formData.append('message', text);
+    if (histJson) formData.append('history', histJson);
+    formData.append('__RequestVerificationToken', token);
+
+    var fullText = '';
+    var bubble   = botBubble.querySelector('.ai-bubble');
+
+    try {
+        var response = await fetch('/AI/StreamChat', { method: 'POST', body: formData });
+
+        if (!response.ok) {
+            bubble.innerHTML = '<span style="color:#e74c3c">âš ï¸ Failed to connect to AI service. Please try again.</span>';
+            isStreaming = false;
+            document.getElementById('send-btn').disabled = false;
+            return;
+        }
+
+        var reader  = response.body.getReader();
+        var decoder = new TextDecoder();
+        var buffer  = '';
+
+        while (true) {
+            var read = await reader.read();
+            if (read.done) break;
+
+            buffer += decoder.decode(read.value, { stream: true });
+            var lines = buffer.split('\n');
+            buffer = lines.pop(); // keep incomplete line in buffer
+
+            for (var i = 0; i < lines.length; i++) {
+                var line = lines[i].trim();
+                if (!line.startsWith('data: ')) continue;
+                var data = line.slice(6);
+                if (data === '[DONE]') { reader.cancel(); break; }
+                try {
+                    var token_val = JSON.parse(data);
+                    if (typeof token_val === 'object' && token_val.error === 'upgrade_required') {
+                        bubble.innerHTML = 'âš¡ <strong>Upgrade required.</strong> Please upgrade to a Pro or Elite AI Coach plan to use the AI Coach.';
+                        break;
+                    }
+                    fullText += token_val;
+                    bubble.innerHTML = marked.parse(fullText);
+                    scrollToBottom();
+                } catch (err) {}
+            }
+        }
+    } catch(err) {
+        bubble.innerHTML = '<span style="color:#e74c3c">âš ï¸ Network error. Please check your connection.</span>';
+    }
+
+    if (fullText) {
+        conversationHistory.push({ role: 'assistant', content: fullText });
+    }
+
+    isStreaming = false;
+    document.getElementById('send-btn').disabled = false;
+    scrollToBottom();
+}
+
+// â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function createBubble(role, text) {
+    var wrapper = document.createElement('div');
+    wrapper.className = 'ai-msg ' + role;
+
+    var avatar = document.createElement('div');
+    avatar.className = 'ai-avatar ' + role;
+    avatar.innerHTML = role === 'bot'
+        ? '<i class="fas fa-robot"></i>'
+        : '<i class="fas fa-user"></i>';
+
+    var bubble = document.createElement('div');
+    bubble.className = 'ai-bubble';
+    if (text) bubble.innerHTML = role === 'user' ? escapeHtml(text) : marked.parse(text);
+
+    wrapper.appendChild(avatar);
+    wrapper.appendChild(bubble);
+    return wrapper;
+}
+
+function escapeHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function scrollToBottom() {
+    var el = document.getElementById('ai-messages');
+    el.scrollTop = el.scrollHeight;
+}
+</script>
+}

@@ -1,0 +1,175 @@
+﻿@using FitnessHub.Models
+@{
+    ViewData["Title"] = "Home";
+    var programs = ViewBag.Programs as List<FitnessProgram> ?? new();
+    var events   = ViewBag.Events   as List<Event>          ?? new();
+}
+
+<!-- Hero -->
+<section class="fh-hero">
+    <video autoplay muted loop playsinline>
+        <source src="~/videos/promo.mp4" type="video/mp4" />
+    </video>
+    <div class="fh-hero-overlay"></div>
+    <div class="container fh-hero-content py-5">
+        <div class="row align-items-center" style="min-height:88vh;">
+            <div class="col-lg-7">
+                <span class="fh-badge fh-badge-green mb-3 d-inline-flex align-items-center gap-2">
+                    <i class="fas fa-fire"></i> APU's #1 Student Fitness Community
+                </span>
+                <h1 class="mt-2 mb-4">Your Fitness Journey<br /><span>Starts Here</span></h1>
+                <p class="mb-5">Join thousands of APU students transforming their health with expert trainers, AI-powered workout plans, and a community that keeps you accountable.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Membership" asp-action="Index" class="btn-fh"><i class="fas fa-bolt"></i> Join Free Today</a>
+                    <a asp-controller="Programs"   asp-action="Index" class="btn-fh-light"><i class="fas fa-play-circle"></i> Explore Programs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats -->
+<section class="fh-stats-bar">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-6 col-md-3"><div class="fh-stat-num">2,000+</div><div class="fh-stat-label">Active Members</div></div>
+            <div class="col-6 col-md-3"><div class="fh-stat-num">50+</div><div class="fh-stat-label">Weekly Classes</div></div>
+            <div class="col-6 col-md-3"><div class="fh-stat-num">15</div><div class="fh-stat-label">Expert Trainers</div></div>
+            <div class="col-6 col-md-3"><div class="fh-stat-num">98%</div><div class="fh-stat-label">Satisfaction Rate</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Programs -->
+<section class="section-pad bg-fh-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fh-section-title">Our Fitness <span>Programs</span></h2>
+            <div class="fh-divider"></div>
+            <p class="fh-section-sub mt-3">From high-intensity training to calming yoga — something for every fitness level.</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var p in programs.Take(6))
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="fh-card h-100">
+                        <div class="card-img-wrap">
+                            <img src="@(string.IsNullOrEmpty(p.ImageUrl) ? "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80" : p.ImageUrl)" alt="@p.Title" />
+                        </div>
+                        <div class="card-body">
+                            <span class="card-tag"><i class="fas fa-dumbbell me-1"></i> Program</span>
+                            <h4>@p.Title</h4>
+                            <p>@(p.Description.Length > 90 ? p.Description[..90] + "…" : p.Description)</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-5">
+            <a asp-controller="Programs" asp-action="Index" class="btn-fh">All Programs <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- Why Us -->
+<section class="section-pad" style="background:#fff;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fh-section-title">Why Choose <span>FitnessHub?</span></h2>
+            <div class="fh-divider"></div>
+        </div>
+        <div class="row g-4">
+            @{var features = new[]{
+                ("fa-dumbbell","Premium Facilities","State-of-the-art gym equipment and dedicated training spaces available daily."),
+                ("fa-user-tie","Expert Trainers","Certified coaches and nutritionists providing personalised guidance."),
+                ("fa-robot","AI-Powered Plans","Generate custom diet and workout plans with our integrated AI assistant."),
+                ("fa-users","Strong Community","Join students who support and motivate each other every step of the way."),
+                ("fa-calendar-check","Flexible Schedule","50+ weekly classes across all time slots to fit your timetable."),
+                ("fa-shield-halved","Safe Environment","Professional supervision and a welcoming atmosphere for everyone."),
+            };}
+            @foreach (var (icon, title, desc) in features)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="fh-feature-box">
+                        <div class="fh-feature-icon"><i class="fas @icon"></i></div>
+                        <h5>@title</h5>
+                        <p>@desc</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Events -->
+@if (events.Any())
+{
+    <section class="section-pad bg-fh-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fh-section-title">Upcoming <span>Events</span></h2>
+                <div class="fh-divider"></div>
+            </div>
+            <div class="row g-4">
+                @foreach (var ev in events.Take(3))
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="fh-card h-100">
+                            <div class="card-img-wrap">
+                                <img src="@(string.IsNullOrEmpty(ev.ImageUrl) ? "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80" : ev.ImageUrl)" alt="@ev.Title" />
+                            </div>
+                            <div class="card-body">
+                                <span class="card-tag"><i class="fas fa-calendar-alt me-1"></i> @ev.Date.ToString("dd MMM yyyy")</span>
+                                <h4>@ev.Title</h4>
+                                <p>@(ev.Description.Length > 80 ? ev.Description[..80] + "…" : ev.Description)</p>
+                                <div class="mt-3" style="color:var(--fh-muted);font-size:.85rem;"><i class="fas fa-location-dot me-1"></i>@ev.Location</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-5">
+                <a asp-controller="Events" asp-action="Index" class="btn-fh">All Events <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Testimonials -->
+<section class="section-pad bg-fh-dark">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fh-section-title" style="color:#fff;">What Our <span>Members Say</span></h2>
+            <div class="fh-divider"></div>
+        </div>
+        <div class="row g-4">
+            @foreach (var (quote, author) in new[]{
+                ("FitnessHub changed my life. The AI workout plan was spot-on and trainers are world-class!","Presha Tamang, CS Year 2"),
+                ("Lost 12 kg in 3 months. The community keeps me motivated every single day.","Arjun Sharma, BIT Year 3"),
+                ("Unbeatable value. Flexible classes fit perfectly around my exam schedule.","Sarah Lim, Business Year 1"),
+            })
+            {
+                <div class="col-md-4">
+                    <div class="fh-testimonial">
+                        <div class="mb-3 text-fh-green"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p>"@quote"</p>
+                        <div class="author">— @author</div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="fh-cta text-center">
+    <div class="container">
+        <h2>Ready to Transform Your Life?</h2>
+        <p class="mt-2 mb-5">Join 2,000+ APU students already on their fitness journey. Free to start!</p>
+        <div class="d-flex justify-content-center flex-wrap gap-3">
+            <a asp-controller="Account"    asp-action="Register" class="btn-fh-light"><i class="fas fa-user-plus"></i> Create Free Account</a>
+            <a asp-controller="Membership" asp-action="Index"    class="btn-fh-light"><i class="fas fa-crown"></i> View Premium Plans</a>
+        </div>
+    </div>
+</section>
+

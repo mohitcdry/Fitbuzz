@@ -1,0 +1,60 @@
+@model FitnessHub.ViewModels.AdminBlogViewModel
+@{ ViewData["Title"] = "Create Blog Post"; ViewData["AdminPage"] = "Blog"; }
+
+<partial name="_AdminHeader" />
+
+<div class="container section-pad-sm" style="max-width:760px;">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a asp-action="Blog" class="btn btn-sm" style="background:rgba(0,0,0,.06);color:var(--fh-dark);border:none;border-radius:8px;"><i class="fas fa-arrow-left"></i></a>
+        <h5 class="fw-700 mb-0" style="color:var(--fh-dark);">New Blog Post</h5>
+    </div>
+
+    <div class="fh-admin-card-link d-block p-4" style="display:block!important;">
+        <form asp-action="CreateBlog" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4" style="border-radius:10px;display:none;"></div>
+
+            <div class="mb-3">
+                <label class="form-label fw-600" style="color:var(--fh-dark);">Title <span class="text-danger">*</span></label>
+                <input asp-for="Title" class="form-control fh-input" placeholder="Post title…" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-600" style="color:var(--fh-dark);">Excerpt / Summary <span class="text-danger">*</span></label>
+                <textarea asp-for="Excerpt" class="form-control fh-input" rows="2" placeholder="Short description shown in listing…"></textarea>
+                <span asp-validation-for="Excerpt" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-600" style="color:var(--fh-dark);">Content <span class="text-danger">*</span></label>
+                <textarea asp-for="Content" class="form-control fh-input" rows="12" placeholder="Full article content (HTML or plain text)…"></textarea>
+                <span asp-validation-for="Content" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-600" style="color:var(--fh-dark);">Cover Image URL</label>
+                    <input asp-for="ImageUrl" class="form-control fh-input" placeholder="https://…" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-600" style="color:var(--fh-dark);">Read Time (min)</label>
+                    <input asp-for="ReadTimeMinutes" type="number" min="1" max="60" class="form-control fh-input" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-600" style="color:var(--fh-dark);">Tags</label>
+                    <input asp-for="Tags" class="form-control fh-input" placeholder="fitness, gym…" />
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 pt-2">
+                <button type="submit" class="btn fh-btn-primary" style="border-radius:10px;padding:10px 28px;">
+                    <i class="fas fa-paper-plane me-2"></i>Publish Post
+                </button>
+                <a asp-action="Blog" class="btn" style="border-radius:10px;padding:10px 20px;background:rgba(0,0,0,.06);color:var(--fh-dark);">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

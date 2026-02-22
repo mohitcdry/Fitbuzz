@@ -1,0 +1,70 @@
+@model IEnumerable<FitnessHub.Models.Registration>
+@{ ViewData["Title"] = "Registrations"; ViewData["AdminPage"] = "Registrations"; }
+
+<partial name="_AdminHeader" />
+
+<div class="container section-pad-sm">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mb-4" style="border-radius:12px;">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+        </div>
+    }
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="fw-700 mb-0" style="color:var(--fh-dark);">Membership Registrations (@Model.Count())</h5>
+    </div>
+    <div class="fh-admin-card-link d-block p-0" style="overflow:hidden;display:block!important;">
+        <div class="table-responsive">
+            <table class="fh-table table mb-0">
+                <thead><tr><th>ID</th><th>Member</th><th>Plan</th><th>Status</th><th>Registered</th><th>Actions</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Id</td>
+                        <td class="fw-600">@r.User?.Name <div style="font-size:.78rem;color:var(--fh-muted);">@r.User?.Email</div></td>
+                        <td>@r.MembershipPlan?.Title</td>
+                        <td>
+                            <span style="border-radius:6px;padding:2px 10px;font-size:.8rem;font-weight:600;background:@(r.Status == "Active" ? "rgba(46,204,113,.1)" : r.Status == "Pending" ? "rgba(241,196,15,.1)" : "rgba(231,76,60,.1)");color:@(r.Status == "Active" ? "var(--fh-green)" : r.Status == "Pending" ? "#e67e22" : "#e74c3c");">
+                                @r.Status
+                            </span>
+                        </td>
+                        <td style="font-size:.85rem;color:var(--fh-muted);">@r.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                @if (r.Status != "Active")
+                                {
+                                    <form asp-action="UpdateRegistrationStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <input type="hidden" name="status" value="Active" />
+                                        <button type="submit" class="btn btn-sm" style="background:rgba(46,204,113,.12);color:var(--fh-green);border:none;border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:600;"><i class="fas fa-check me-1"></i>Approve</button>
+                                    </form>
+                                }
+                                @if (r.Status != "Rejected")
+                                {
+                                    <form asp-action="UpdateRegistrationStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <input type="hidden" name="status" value="Rejected" />
+                                        <button type="submit" class="btn btn-sm" style="background:rgba(231,76,60,.1);color:#e74c3c;border:none;border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:600;"><i class="fas fa-times me-1"></i>Reject</button>
+                                    </form>
+                                }
+                                @if (r.Status != "Pending")
+                                {
+                                    <form asp-action="UpdateRegistrationStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <input type="hidden" name="status" value="Pending" />
+                                        <button type="submit" class="btn btn-sm" style="background:rgba(241,196,15,.1);color:#e67e22;border:none;border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:600;"><i class="fas fa-clock me-1"></i>Pending</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,55 @@
+@{ ViewData["Title"] = "FAQ"; }
+
+<section class="fh-page-hero">
+    <div class="container">
+        <nav class="fh-breadcrumb mb-3"><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li><li class="breadcrumb-item active">FAQ</li></ol></nav>
+        <h1>Frequently Asked <span class="text-fh-green">Questions</span></h1>
+        <p>Everything you need to know about APU FitnessHub.</p>
+    </div>
+</section>
+
+<section class="section-pad bg-fh-light">
+    <div class="container" style="max-width:860px;">
+        <div class="accordion" id="faqAccordion">
+            @{
+                var faqs = new[]{
+                    ("Who can join FitnessHub?","Any currently enrolled APU student or staff member can join. Simply register with your APU email address."),
+                    ("Is the Basic membership really free?","Yes! Our Basic plan is completely free for all APU students and gives you access to gym facilities and group classes."),
+                    ("How does the AI fitness plan work?","After subscribing to a paid plan, visit the AI Plan section. Enter your body stats, fitness goals, and dietary preferences. Our AI generates a personalised weekly workout and nutrition plan within seconds."),
+                    ("Can I cancel my membership anytime?","Yes. You can cancel your subscription at any time from your profile. Your access continues until the end of the billing period."),
+                    ("What payment methods are accepted?","We accept credit card, debit card, and FPX online banking. All payments are processed securely through our sandbox payment gateway."),
+                    ("Are the facilities available on weekends?","Yes, the gym is open 7 days a week. Group classes run from Monday to Saturday. Check the Events page for the latest schedule."),
+                    ("Is there a mobile app?","Our web app is fully mobile-responsive. A dedicated mobile app is under development and will be released soon."),
+                    ("How do I get help from a trainer?","Premium and Annual members get access to dedicated trainer sessions. You can book sessions via the Contact page or approach any trainer at the gym."),
+                };
+            }
+            @for (int i = 0; i < faqs.Length; i++)
+            {
+                <div class="accordion-item border-0 mb-3 rounded-fh overflow-hidden" style="box-shadow:var(--fh-shadow);">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button @(i > 0 ? "collapsed" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#faq@i" style="font-weight:600;color:var(--fh-dark);background:#fff;">
+                            @faqs[i].Item1
+                        </button>
+                    </h2>
+                    <div id="faq@i" class="accordion-collapse collapse @(i == 0 ? "show" : "")" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body" style="color:var(--fh-muted);line-height:1.8;">@faqs[i].Item2</div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="text-center mt-5 p-4 rounded-fh" style="background:#fff;box-shadow:var(--fh-shadow);">
+            <h5 style="color:var(--fh-dark);">Still have questions?</h5>
+            <p style="color:var(--fh-muted);">Our team is happy to help — reach out anytime.</p>
+            <a asp-controller="Contact" asp-action="Index" class="btn-fh"><i class="fas fa-envelope"></i> Contact Us</a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+<style>
+    .accordion-button:not(.collapsed) { background:rgba(46,204,113,.08) !important; color:var(--fh-green) !important; box-shadow:none; }
+    .accordion-button:focus { box-shadow:none; }
+    .accordion-button::after { filter:none; }
+</style>
+}

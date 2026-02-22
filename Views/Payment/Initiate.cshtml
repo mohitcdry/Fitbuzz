@@ -1,0 +1,102 @@
+@model FitnessHub.ViewModels.PaymentViewModel
+@{ ViewData["Title"] = "Complete Payment"; }
+
+<section class="fh-page-hero">
+    <div class="container">
+        <div class="d-inline-flex align-items-center gap-2 mb-3" style="background:rgba(46,204,113,.15);border-radius:20px;padding:6px 16px;">
+            <i class="fas fa-lock text-fh-green" style="font-size:.9rem;"></i>
+            <span style="color:var(--fh-green);font-size:.85rem;font-weight:700;">Secure Checkout</span>
+        </div>
+        <h1>Complete <span>Payment</span></h1>
+        <p>Choose your preferred payment gateway — both are sandbox / test mode.</p>
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger mb-4" style="border-radius:12px;max-width:800px;margin:0 auto 24px;">
+                <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+            </div>
+        }
+        <div class="row justify-content-center g-4">
+
+            <!-- ── Order Summary ── -->
+            <div class="col-md-5 col-lg-4">
+                <div class="fh-form-card" style="position:sticky;top:90px;">
+                    <h5 class="fw-700 mb-4" style="color:var(--fh-dark);">
+                        <i class="fas fa-receipt text-fh-green me-2"></i>Order Summary
+                    </h5>
+                    <div class="d-flex justify-content-between mb-3 pb-3" style="border-bottom:1px solid var(--fh-border);">
+                        <span class="text-muted">Plan</span>
+                        <span class="fw-700" style="color:var(--fh-dark);">@Model.PlanTitle</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-600">RM @Model.Amount.ToString("F2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Tax</span>
+                        <span class="fw-600">RM 0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between pt-3" style="border-top:2px solid var(--fh-green);">
+                        <span class="fw-700" style="color:var(--fh-dark);font-size:1.05rem;">Total</span>
+                        <span style="font-size:1.4rem;font-weight:900;color:var(--fh-green);">RM @Model.Amount.ToString("F2")</span>
+                    </div>
+                    <div class="mt-4 p-3" style="background:rgba(46,204,113,.07);border-radius:10px;">
+                        <div style="font-size:.82rem;color:var(--fh-muted);line-height:1.5;">
+                            <i class="fas fa-flask text-fh-green me-1"></i>
+                            <strong>Sandbox / Test Mode</strong><br>
+                            No real money is charged. Use test credentials.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Gateway Selection ── -->
+            <div class="col-md-7 col-lg-6">
+                <div class="fh-form-card">
+                    <h5 class="fw-700 mb-2" style="color:var(--fh-dark);">
+                        <i class="fas fa-credit-card text-fh-green me-2"></i>Select Payment Gateway
+                    </h5>
+                    <p class="text-muted mb-4" style="font-size:.88rem;">Both gateways are in sandbox / test mode for this demo.</p>
+
+                    <!-- ─ Stripe ─ -->
+                    <div class="gateway-card mb-3" style="border:2px solid var(--fh-border);border-radius:16px;padding:20px 22px;transition:border-color .2s;">
+                        <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                            <div class="d-flex align-items-center gap-3">
+                                <div style="width:52px;height:52px;background:#635BFF;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fab fa-stripe-s" style="font-size:1.8rem;color:#fff;"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-700" style="color:var(--fh-dark);font-size:1rem;">Stripe</div>
+                                    <div style="font-size:.8rem;color:var(--fh-muted);">Credit / Debit Card &nbsp;·&nbsp; Sandbox mode</div>
+                                    <div class="mt-1">
+                                        <span style="background:rgba(99,91,255,.1);color:#635BFF;border-radius:6px;padding:2px 8px;font-size:.72rem;font-weight:700;">
+                                            <i class="fas fa-flask me-1"></i>TEST CARD: 4242 4242 4242 4242
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <a asp-action="StripeCheckout" asp-route-registrationId="@Model.RegistrationId"
+                               class="btn" style="background:#635BFF;color:#fff;border-radius:12px;padding:10px 22px;font-weight:700;font-size:.88rem;white-space:nowrap;text-decoration:none;">
+                                <i class="fas fa-arrow-right me-1"></i>Pay with Stripe
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 p-3" style="background:#f8f9fa;border-radius:10px;font-size:.82rem;color:var(--fh-muted);">
+                        <i class="fas fa-lock text-fh-green"></i>
+                        All transactions secured · No real charges in sandbox mode
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+.gateway-card:hover { border-color: var(--fh-green) !important; }
+</style>

@@ -1,0 +1,75 @@
+@{ ViewData["Title"] = "Admin Dashboard"; ViewData["AdminPage"] = "Dashboard"; }
+
+<partial name="_AdminHeader" />
+
+<div class="container section-pad-sm">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mb-4" style="border-radius:12px;">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+        </div>
+    }
+
+    <!-- Stats -->
+    <div class="row g-4 mb-5">
+        <div class="col-sm-6 col-xl-3">
+            <div class="fh-admin-stat">
+                <div class="stat-icon" style="background:rgba(46,204,113,.12);"><i class="fas fa-users text-fh-green"></i></div>
+                <div class="stat-num">@ViewBag.TotalUsers</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="fh-admin-stat">
+                <div class="stat-icon" style="background:rgba(52,152,219,.12);"><i class="fas fa-credit-card" style="color:#3498db;"></i></div>
+                <div class="stat-num">@ViewBag.TotalPayments</div>
+                <div class="stat-label">Payments</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="fh-admin-stat">
+                <div class="stat-icon" style="background:rgba(231,76,60,.12);"><i class="fas fa-envelope" style="color:#e74c3c;"></i></div>
+                <div class="stat-num">@ViewBag.TotalMessages</div>
+                <div class="stat-label">Messages</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="fh-admin-stat">
+                <div class="stat-icon" style="background:rgba(241,196,15,.12);"><i class="fas fa-id-card" style="color:#f1c40f;"></i></div>
+                <div class="stat-num">@ViewBag.ActiveMembers</div>
+                <div class="stat-label">Active Members</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Cards -->
+    <h5 class="fw-700 mb-4" style="color:var(--fh-dark);">Manage Content</h5>
+    <div class="row g-3">
+        @{
+            var cards = new (string Icon, string Color, string Title, string Sub, string Controller, string Action, string Desc)[]
+            {
+                ("fas fa-dumbbell", "#2ecc71", "Programs", "Programs", "Admin", "Programs", "Add, edit or remove fitness programs"),
+                ("fas fa-calendar-alt", "#3498db", "Events", "Events", "Admin", "Events", "Schedule and manage gym events"),
+                ("fas fa-images", "#9b59b6", "Gallery", "Gallery", "Admin", "Gallery", "Upload and organise gallery photos"),
+                ("fas fa-id-card", "#e67e22", "Membership Plans", "Plans", "Admin", "MembershipPlans", "Configure pricing and plan details"),
+                ("fas fa-users", "#1abc9c", "Users", "Users", "Admin", "Users", "View all registered members"),
+                ("fas fa-money-bill-wave", "#e74c3c", "Payments", "Payments", "Admin", "Payments", "Review payment transactions"),
+                ("fas fa-envelope-open-text", "#f39c12", "Messages", "Messages", "Admin", "Messages", "Read contact form submissions"),
+                ("fas fa-clipboard-list", "#16a085", "Registrations", "Reg.", "Admin", "Registrations", "View membership registrations"),
+                ("fas fa-blog", "#8e44ad", "Blog Posts", "Blog", "Admin", "Blog", "Create, edit and delete blog articles"),
+            };
+            foreach (var c in cards)
+            {
+        <div class="col-sm-6 col-lg-3">
+            <a asp-controller="@c.Controller" asp-action="@c.Action" class="fh-admin-card-link">
+                <div class="admin-card-icon" style="background:@(c.Color)22;border-radius:14px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+                    <i class="@c.Icon" style="font-size:1.3rem;color:@c.Color;"></i>
+                </div>
+                <div class="fw-700" style="color:var(--fh-dark);margin-bottom:4px;">@c.Title</div>
+                <div class="text-muted" style="font-size:.82rem;">@c.Desc</div>
+            </a>
+        </div>
+            }
+        }
+    </div>
+</div>

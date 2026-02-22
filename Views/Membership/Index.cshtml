@@ -1,0 +1,118 @@
+@model IEnumerable<FitnessHub.Models.MembershipPlan>
+@{ ViewData["Title"] = "Membership Plans"; }
+
+<section class="fh-page-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb" style="background:transparent;padding:0;">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" style="color:rgba(255,255,255,.6);">Home</a></li>
+                <li class="breadcrumb-item active" style="color:#fff;">Membership</li>
+            </ol>
+        </nav>
+        <h1>Choose Your <span>Plan</span></h1>
+        <p>Flexible membership options designed to fit every schedule, goal, and budget.</p>
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success text-center mb-4" style="border-radius:12px;">
+                <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+            </div>
+        }
+
+        <div class="row g-4 justify-content-center">
+            @{
+                var plansList = Model.ToList();
+                var activePlanIds = ViewBag.ActivePlanIds as List<int> ?? new List<int>();
+                for (int idx = 0; idx < plansList.Count; idx++)
+                {
+                    var plan = plansList[idx];
+                    bool featured = idx == 1 || plansList.Count == 1;
+                    bool isCurrent = activePlanIds.Contains(plan.Id);
+            <div class="col-sm-10 col-md-6 col-lg-4">
+                <div class="fh-plan-card @(featured ? "featured" : "") h-100 d-flex flex-column" style="position:relative;">
+                    @if (!string.IsNullOrEmpty(plan.Badge))
+                    {
+                        <div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;background:@(featured ? "var(--fh-green)" : "#495057");color:#fff;border-radius:20px;padding:3px 14px;font-size:.75rem;font-weight:700;letter-spacing:.03em;box-shadow:0 2px 8px rgba(0,0,0,.2);">
+                            @plan.Badge
+                        </div>
+                    }
+                    <h4 class="fw-800 mb-2 mt-2" style="color:var(--fh-dark);">@plan.Title</h4>
+                    <div class="fh-plan-price mb-2">
+                        @if (plan.Price == 0)
+                        {
+                            <span style="font-size:2rem;font-weight:900;color:var(--fh-green);">Free</span>
+                        }
+                        else
+                        {
+                            <sup>RM</sup>@plan.Price
+                            <span>/ @plan.Duration mo</span>
+                        }
+                    </div>
+                    <p class="text-muted mb-3" style="font-size:.88rem;line-height:1.6;">@plan.Description</p>
+
+                    <ul class="fh-plan-features list-unstyled text-start mb-2 flex-grow-1">
+                        @foreach (var feature in plan.FeatureList)
+                        {
+                            <li><i class="fas fa-check"></i> @feature</li>
+                        }
+                        @foreach (var limit in plan.LimitationList)
+                        {
+                            <li style="opacity:.5;"><i class="fas fa-times" style="color:#e74c3c !important;"></i> <span style="text-decoration:line-through;color:var(--fh-muted);">@limit</span></li>
+                        }
+                    </ul>
+
+                    <div class="mt-auto pt-3" style="border-top:1px solid var(--fh-border);">
+                        @if (isCurrent)
+                        {
+                            <div class="w-100 text-center" style="padding:13px;border-radius:10px;background:rgba(46,204,113,.1);border:2px solid var(--fh-green);font-weight:700;color:var(--fh-green);font-size:.9rem;">
+                                <i class="fas fa-circle-check me-1"></i>Your Current Plan
+                            </div>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-controller="Membership" asp-action="Join" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="planId" value="@plan.Id" />
+                                <button type="submit" class="@(featured ? "btn-fh" : "btn-fh-outline") w-100 justify-content-center" style="padding:14px;">
+                                    @(activePlanIds.Any() ? "Switch to This Plan" : "Get Started")
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="@(featured ? "btn-fh" : "btn-fh-outline") w-100 justify-content-center" style="padding:14px;">
+                                Sign In to Join
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+                }
+            }
+        </div>
+
+        <div class="text-center mt-5">
+            <p class="text-muted">All plans include a 7-day free trial. Cancel anytime. No hidden fees.</p>
+            <div class="d-flex gap-4 justify-content-center flex-wrap mt-3">
+                <span style="font-size:.9rem;color:var(--fh-muted);"><i class="fas fa-shield-halved text-fh-green me-1"></i> Secure payment</span>
+                <span style="font-size:.9rem;color:var(--fh-muted);"><i class="fas fa-rotate-left text-fh-green me-1"></i> Easy cancellation</span>
+                <span style="font-size:.9rem;color:var(--fh-muted);"><i class="fas fa-headset text-fh-green me-1"></i> 24/7 support</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-pad bg-fh-light">
+    <div class="container text-center">
+        <h3 class="fw-700 mb-3" style="color:var(--fh-dark);">Have questions about membership?</h3>
+        <p class="text-muted mb-4">Check our FAQ page or contact us directly.</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a asp-controller="Home" asp-action="Faq" class="btn-fh-outline">View FAQ</a>
+            <a asp-controller="Contact" asp-action="Index" class="btn-fh">Contact Us</a>
+        </div>
+    </div>
+</section>

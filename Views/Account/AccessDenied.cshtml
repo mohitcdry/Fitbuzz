@@ -1,0 +1,26 @@
+@{ ViewData["Title"] = "Access Denied"; }
+
+<div style="min-height:calc(100vh - 72px);background:linear-gradient(135deg, var(--fh-dark) 0%, var(--fh-navy) 100%);display:flex;align-items:center;padding:60px 20px;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 text-center">
+                <div style="display:inline-flex;width:96px;height:96px;background:rgba(231,76,60,.12);border-radius:24px;align-items:center;justify-content:center;margin-bottom:24px;">
+                    <i class="fas fa-lock" style="font-size:3rem;color:#e74c3c;"></i>
+                </div>
+                <h1 style="color:#fff;font-weight:900;font-size:3rem;">403</h1>
+                <h2 style="color:#fff;font-weight:700;margin-bottom:16px;">Access Denied</h2>
+                <p style="color:rgba(255,255,255,.65);font-size:1.1rem;margin-bottom:36px;">
+                    You don't have permission to view this page.<br>If you think this is a mistake, please contact an administrator.
+                </p>
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    <a asp-controller="Home" asp-action="Index" class="btn-fh">
+                        <i class="fas fa-home"></i> Go Home
+                    </a>
+                    <a asp-controller="Account" asp-action="Login" class="btn-fh-outline">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

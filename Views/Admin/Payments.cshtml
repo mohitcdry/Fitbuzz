@@ -1,0 +1,42 @@
+@model IEnumerable<FitnessHub.Models.Payment>
+@{ ViewData["Title"] = "Payments"; ViewData["AdminPage"] = "Payments"; }
+
+<partial name="_AdminHeader" />
+
+<div class="container section-pad-sm">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="fw-700 mb-0" style="color:var(--fh-dark);">All Payments (@Model.Count())</h5>
+        @{
+            var totalRevenue = Model.Where(p => p.Status == "Success").Sum(p => p.Amount);
+        }
+        <div style="background:rgba(46,204,113,.1);border-radius:10px;padding:8px 18px;">
+            <span style="font-size:.85rem;color:var(--fh-muted);">Total Revenue: </span>
+            <span style="font-weight:800;color:var(--fh-green);">RM @totalRevenue</span>
+        </div>
+    </div>
+    <div class="fh-admin-card-link d-block p-0" style="overflow:hidden;display:block!important;">
+        <div class="table-responsive">
+            <table class="fh-table table mb-0">
+                <thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.Id</td>
+                        <td class="fw-600">@p.User?.Name <div style="font-size:.78rem;color:var(--fh-muted);">@p.User?.Email</div></td>
+                        <td style="color:var(--fh-green);font-weight:700;">RM @p.Amount</td>
+                        <td>@p.Method</td>
+                        <td style="font-size:.8rem;">@p.TransactionRef</td>
+                        <td>
+                            <span style="border-radius:6px;padding:2px 10px;font-size:.8rem;font-weight:600;background:@(p.Status == "Success" ? "rgba(46,204,113,.1)" : "rgba(241,196,15,.1)");color:@(p.Status == "Success" ? "var(--fh-green)" : "#e67e22");">
+                                @p.Status
+                            </span>
+                        </td>
+                        <td style="font-size:.85rem;color:var(--fh-muted);">@p.PaidAt.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

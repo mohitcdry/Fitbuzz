@@ -1,0 +1,48 @@
+@model IEnumerable<FitnessHub.Models.GalleryItem>
+@{ ViewData["Title"] = "Gallery"; ViewData["AdminPage"] = "Gallery"; }
+
+<partial name="_AdminHeader" />
+
+<div class="container section-pad-sm">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mb-4" style="border-radius:12px;"><i class="fas fa-check-circle me-2"></i>@TempData["Success"]</div>
+    }
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="fw-700 mb-0" style="color:var(--fh-dark);">Gallery Items (@Model.Count())</h5>
+        <a asp-action="CreateGallery" class="btn-fh"><i class="fas fa-plus"></i> Add Photo</a>
+    </div>
+    <div class="fh-admin-card-link d-block p-0" style="overflow:hidden;display:block!important;">
+        <div class="table-responsive">
+            <table class="fh-table table mb-0">
+                <thead><tr><th>ID</th><th>Preview</th><th>Caption</th><th>Category</th><th>Actions</th></tr></thead>
+                <tbody>
+                @foreach (var g in Model)
+                {
+                    <tr>
+                        <td>@g.Id</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(g.ImageUrl))
+                            {
+                                <img src="@g.ImageUrl" alt="@g.Caption" width="60" height="45"
+                                     style="object-fit:cover;border-radius:6px;"
+                                     onerror="this.style.display='none'" />
+                            }
+                        </td>
+                        <td class="fw-600">@g.Caption</td>
+                        <td><span style="background:rgba(46,204,113,.1);color:var(--fh-green);border-radius:6px;padding:2px 10px;font-size:.8rem;">@g.Category</span></td>
+                        <td>
+                            <a asp-action="EditGallery" asp-route-id="@g.Id" class="btn btn-sm btn-outline-success me-1">Edit</a>
+                            <form asp-action="DeleteGallery" method="post" style="display:inline;" onsubmit="return confirm('Delete this item?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@g.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

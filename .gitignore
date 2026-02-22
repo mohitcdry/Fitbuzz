@@ -1,0 +1,31 @@
+## ── Secrets (NEVER commit these) ─────────────────────────────────────────
+appsettings.Secrets.json
+appsettings.*.Secret.json
+
+## ── .NET build outputs ────────────────────────────────────────────────────
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+.vs/
+
+## ── EF migrations designer files (optional) ──────────────────────────────
+# Migrations/*.Designer.cs
+
+## ── NuGet ─────────────────────────────────────────────────────────────────
+*.nupkg
+.nuget/
+
+## ── Logs ──────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+## ── OS clutter ────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+## ── Rider / JetBrains ─────────────────────────────────────────────────────
+.idea/
+
+## ── dotnet publish output ─────────────────────────────────────────────────
+publish/

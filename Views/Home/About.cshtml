@@ -1,0 +1,109 @@
+@{ ViewData["Title"] = "About Us"; }
+
+<!-- Page Hero -->
+<section class="fh-page-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="fh-breadcrumb mb-3">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active">About</li>
+            </ol>
+        </nav>
+        <h1>About <span class="text-fh-green">FitnessHub</span></h1>
+        <p>Empowering APU students to live healthier, happier lives since 2019.</p>
+    </div>
+</section>
+
+<!-- Mission -->
+<section class="section-pad" style="background:#fff;">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h2 class="fh-section-title mb-3">Our <span>Mission</span></h2>
+                <div class="fh-divider" style="margin:0 0 24px;"></div>
+                <p class="lead mb-4">We believe every student deserves access to world-class fitness facilities and expert guidance to fuel their academic and personal success.</p>
+                <p style="color:var(--fh-muted);line-height:1.8;">APU FitnessHub was founded with a simple vision — to create a fitness ecosystem that integrates seamlessly into student life. From AI-generated workout plans to certified personal training sessions, we offer everything you need to thrive physically and mentally.</p>
+                <div class="d-flex gap-4 mt-5">
+                    <div class="text-center">
+                        <div class="fh-stat-num" style="color:var(--fh-dark);">2019</div>
+                        <div style="font-size:.85rem;color:var(--fh-muted);font-weight:600;">Founded</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="fh-stat-num" style="color:var(--fh-dark);">2K+</div>
+                        <div style="font-size:.85rem;color:var(--fh-muted);font-weight:600;">Members</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="fh-stat-num" style="color:var(--fh-dark);">15</div>
+                        <div style="font-size:.85rem;color:var(--fh-muted);font-weight:600;">Trainers</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700&q=85" alt="About FitnessHub" class="img-fluid rounded-fh" style="box-shadow:var(--fh-shadow-lg);" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Values -->
+<section class="section-pad bg-fh-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fh-section-title">Our Core <span>Values</span></h2>
+            <div class="fh-divider"></div>
+        </div>
+        <div class="row g-4">
+            @foreach (var (icon, title, desc, col) in new[]{
+                ("fa-heart","Health First","Your physical and mental wellbeing is our top priority in every decision we make.","fh-badge-green"),
+                ("fa-handshake","Inclusivity","We welcome students of all fitness levels — beginners are just as valued as veterans.","fh-badge-blue"),
+                ("fa-lightbulb","Innovation","We use AI and modern tech to personalise your fitness journey like never before.","fh-badge-orange"),
+                ("fa-users","Community","Great fitness happens in great company. We nurture real friendships and support.","fh-badge-red"),
+            })
+            {
+                <div class="col-md-6 col-lg-3">
+                    <div class="fh-feature-box h-100">
+                        <div class="fh-feature-icon"><i class="fas @icon"></i></div>
+                        <h5>@title</h5>
+                        <p>@desc</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Team -->
+<section class="section-pad" style="background:#fff;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fh-section-title">Meet Our <span>Trainers</span></h2>
+            <div class="fh-divider"></div>
+        </div>
+        <div class="row g-4 justify-content-center">
+            @foreach (var (img, name, role) in new[]{
+                ("https://randomuser.me/api/portraits/men/32.jpg","Marcus Chen","Head Strength Coach"),
+                ("https://randomuser.me/api/portraits/women/44.jpg","Priya Nair","Yoga & Wellness Lead"),
+                ("https://randomuser.me/api/portraits/men/52.jpg","David Osei","HIIT & Cardio Specialist"),
+                ("https://randomuser.me/api/portraits/women/68.jpg","Aisha Rahman","Nutrition & Diet Coach"),
+            })
+            {
+                <div class="col-md-6 col-lg-3 text-center">
+                    <div class="fh-card py-4 px-3">
+                        <img src="@img" alt="@name" class="rounded-circle mb-3" style="width:90px;height:90px;object-fit:cover;border:3px solid var(--fh-green);" />
+                        <h5 class="mb-1" style="color:var(--fh-dark);">@name</h5>
+                        <span class="fh-badge fh-badge-green">@role</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="fh-cta text-center">
+    <div class="container">
+        <h2>Become Part of Our Story</h2>
+        <p class="mt-2 mb-5">Join thousands of students who made FitnessHub their second home on campus.</p>
+        <a asp-controller="Account" asp-action="Register" class="btn-fh-light"><i class="fas fa-user-plus"></i> Join Today — Free</a>
+    </div>
+</section>

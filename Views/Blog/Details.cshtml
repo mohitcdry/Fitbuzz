@@ -1,0 +1,53 @@
+@model FitnessHub.Models.BlogPost
+@{ ViewData["Title"] = Model.Title; }
+
+<section class="fh-page-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb" style="background:transparent;padding:0;">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" style="color:rgba(255,255,255,.6);">Home</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index" style="color:rgba(255,255,255,.6);">Blog</a></li>
+                <li class="breadcrumb-item active" style="color:#fff;">@Model.Title</li>
+            </ol>
+        </nav>
+        <h1 style="font-size:clamp(1.6rem,4vw,2.6rem);">@Model.Title</h1>
+        <div class="d-flex gap-3 flex-wrap mt-3" style="font-size:.9rem;color:rgba(255,255,255,.7);">
+            <span><i class="fas fa-clock me-1"></i>@Model.ReadTimeMinutes min read</span>
+            <span><i class="fas fa-calendar me-1"></i>@Model.PublishedAt.ToString("MMMM d, yyyy")</span>
+        </div>
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.Title"
+                         onerror="this.style.display='none'"
+                         class="img-fluid rounded-fh mb-4 w-100" style="max-height:420px;object-fit:cover;" />
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Tags))
+                {
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        @foreach (var tag in Model.Tags.Split(','))
+                        {
+                            <span style="background:rgba(46,204,113,.12);color:var(--fh-green);border-radius:8px;padding:4px 14px;font-size:.82rem;font-weight:600;">
+                                <i class="fas fa-tag me-1"></i>@tag.Trim()
+                            </span>
+                        }
+                    </div>
+                }
+                <div style="font-size:1.05rem;line-height:1.9;color:#333;">
+                    @Html.Raw(Model.Content.Replace("\n", "<br/>"))
+                </div>
+                <div class="mt-5 pt-4" style="border-top:1px solid var(--fh-border);">
+                    <a asp-action="Index" class="btn-fh-outline">
+                        <i class="fas fa-arrow-left"></i> Back to Blog
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

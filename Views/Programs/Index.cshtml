@@ -1,0 +1,142 @@
+@model IEnumerable<FitnessHub.Models.FitnessProgram>
+@{ ViewData["Title"] = "Programs"; }
+
+<!-- Page Hero -->
+<section class="fh-page-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb" style="background:transparent;padding:0;">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" style="color:rgba(255,255,255,.6);">Home</a></li>
+                <li class="breadcrumb-item active" style="color:#fff;">Programs</li>
+            </ol>
+        </nav>
+        <h1>Our <span>Programs</span></h1>
+        <p>Find the perfect fitness program tailored to your goals, experience, and schedule.</p>
+    </div>
+</section>
+
+<!-- Programs Grid -->
+<section class="section-pad">
+    <div class="container">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-dumbbell text-fh-green" style="font-size:3rem;opacity:.4;"></i>
+                <p class="mt-3 text-muted">No programs available at the moment. Check back soon!</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var p in Model)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="fh-card h-100">
+                            <div class="card-img-wrap">
+                                <img src="@(string.IsNullOrEmpty(p.ImageUrl) ? "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80" : p.ImageUrl)"
+                                     alt="@p.Title" loading="lazy"
+                                     onerror="this.src='https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80'" />
+                            </div>
+                            <div class="card-body p-4 d-flex flex-column">
+                                <h5 class="fw-700 mb-2" style="color:var(--fh-dark);">@p.Title</h5>
+                                <p class="text-muted flex-grow-1" style="font-size:.9rem;line-height:1.6;">@p.Description</p>
+                                <div class="mt-auto pt-3">
+                                    <a asp-controller="Membership" asp-action="Index" class="btn-fh w-100 justify-content-center" style="padding:10px;font-size:.9rem;">
+                                        <i class="fas fa-dumbbell"></i> Get Started
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Fitness Tools -->
+<section class="section-pad bg-fh-light">
+    <div class="container">
+        <h2 class="fh-section-title">Fitness <span>Calculators</span></h2>
+        <div class="fh-divider"></div>
+        <p class="text-center text-muted mb-5">Quick tools to help plan your fitness journey.</p>
+
+        <div class="row g-4">
+            <!-- BMI -->
+            <div class="col-md-4">
+                <div class="fh-card p-4">
+                    <h5 class="fw-700 mb-3"><i class="fas fa-weight-scale text-fh-green me-2"></i>BMI Calculator</h5>
+                    <div class="mb-3">
+                        <label class="fh-form-label">Weight (kg)</label>
+                        <input type="number" id="bmi-weight" class="fh-form-control form-control" placeholder="70">
+                    </div>
+                    <div class="mb-3">
+                        <label class="fh-form-label">Height (cm)</label>
+                        <input type="number" id="bmi-height" class="fh-form-control form-control" placeholder="170">
+                    </div>
+                    <button onclick="calcBmi()" class="btn-fh w-100 justify-content-center">Calculate</button>
+                    <div id="bmi-result" class="mt-3 text-center fw-700" style="font-size:1.1rem;color:var(--fh-green);"></div>
+                </div>
+            </div>
+            <!-- Calories -->
+            <div class="col-md-4">
+                <div class="fh-card p-4">
+                    <h5 class="fw-700 mb-3"><i class="fas fa-fire text-fh-green me-2"></i>Calorie Estimator</h5>
+                    <div class="mb-3">
+                        <label class="fh-form-label">Weight (kg)</label>
+                        <input type="number" id="cal-weight" class="fh-form-control form-control" placeholder="70">
+                    </div>
+                    <div class="mb-3">
+                        <label class="fh-form-label">Activity (mins)</label>
+                        <input type="number" id="cal-mins" class="fh-form-control form-control" placeholder="30">
+                    </div>
+                    <button onclick="calcCal()" class="btn-fh w-100 justify-content-center">Estimate</button>
+                    <div id="cal-result" class="mt-3 text-center fw-700" style="font-size:1.1rem;color:var(--fh-green);"></div>
+                </div>
+            </div>
+            <!-- Timer -->
+            <div class="col-md-4">
+                <div class="fh-card p-4">
+                    <h5 class="fw-700 mb-3"><i class="fas fa-stopwatch text-fh-green me-2"></i>Workout Timer</h5>
+                    <div class="mb-3">
+                        <label class="fh-form-label">Duration (seconds)</label>
+                        <input type="number" id="timer-secs" class="fh-form-control form-control" placeholder="60">
+                    </div>
+                    <div id="timer-display" class="text-center my-2" style="font-size:2.5rem;font-weight:900;color:var(--fh-dark);">00:00</div>
+                    <div class="d-flex gap-2">
+                        <button onclick="startTimer()" class="btn-fh flex-fill justify-content-center" style="padding:10px;">Start</button>
+                        <button onclick="resetTimer()" class="btn-fh-outline flex-fill justify-content-center" style="padding:10px;">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+function calcBmi(){
+    const w=+document.getElementById('bmi-weight').value,h=+document.getElementById('bmi-height').value/100;
+    if(!w||!h)return;
+    const b=(w/(h*h)).toFixed(1);
+    let cat=b<18.5?'Underweight':b<25?'Normal':b<30?'Overweight':'Obese';
+    document.getElementById('bmi-result').innerHTML=`BMI: ${b} — ${cat}`;
+}
+function calcCal(){
+    const w=+document.getElementById('cal-weight').value,m=+document.getElementById('cal-mins').value;
+    if(!w||!m)return;
+    document.getElementById('cal-result').innerHTML=`~${Math.round(w*0.0175*5*m)} kcal burned`;
+}
+let timerInterval,timerSecs=0;
+function startTimer(){
+    clearInterval(timerInterval);
+    timerSecs=+document.getElementById('timer-secs').value||60;
+    timerInterval=setInterval(()=>{
+        const m=String(Math.floor(timerSecs/60)).padStart(2,'0'),s=String(timerSecs%60).padStart(2,'0');
+        document.getElementById('timer-display').textContent=`${m}:${s}`;
+        if(--timerSecs<0){clearInterval(timerInterval);document.getElementById('timer-display').textContent='Done!';}
+    },1000);
+}
+function resetTimer(){clearInterval(timerInterval);document.getElementById('timer-display').textContent='00:00';}
+</script>
+}

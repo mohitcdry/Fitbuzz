@@ -1,0 +1,45 @@
+@model FitnessHub.ViewModels.AdminEventViewModel
+@{ ViewData["Title"] = "Create Event"; ViewData["AdminPage"] = "Create Event"; }
+
+<partial name="_AdminHeader" />
+
+<div class="container" style="max-width:680px;padding-bottom:80px;">
+    <div class="fh-form-card">
+        <h5 class="fw-700 mb-4" style="color:var(--fh-dark);"><i class="fas fa-plus text-fh-green me-2"></i>New Event</h5>
+        <form asp-action="CreateEvent" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3" style="border-radius:10px;font-size:.9rem;"></div>
+            <div class="mb-3">
+                <label asp-for="Title" class="fh-form-label"></label>
+                <input asp-for="Title" class="fh-form-control form-control" placeholder="Event title" />
+                <span asp-validation-for="Title" class="text-danger" style="font-size:.82rem;"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Date" class="fh-form-label">Date &amp; Time</label>
+                <input asp-for="Date" type="datetime-local" class="fh-form-control form-control" />
+                <span asp-validation-for="Date" class="text-danger" style="font-size:.82rem;"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Location" class="fh-form-label"></label>
+                <input asp-for="Location" class="fh-form-control form-control" placeholder="APU Campus" />
+                <span asp-validation-for="Location" class="text-danger" style="font-size:.82rem;"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="fh-form-label"></label>
+                <textarea asp-for="Description" class="fh-form-control form-control" rows="4" placeholder="Describe the event..."></textarea>
+                <span asp-validation-for="Description" class="text-danger" style="font-size:.82rem;"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="ImageUrl" class="fh-form-label">Image URL</label>
+                <input asp-for="ImageUrl" class="fh-form-control form-control" placeholder="https://..." />
+                <span asp-validation-for="ImageUrl" class="text-danger" style="font-size:.82rem;"></span>
+            </div>
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn-fh"><i class="fas fa-save"></i> Save Event</button>
+                <a asp-action="Events" class="btn-fh-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

@@ -1,0 +1,395 @@
+@model FitnessHub.ViewModels.UserProfileViewModel
+@{ ViewData["Title"] = "My Profile"; }
+
+<section class="fh-page-hero">
+    <div class="container">
+        <h1>My <span>Profile</span></h1>
+        <p>Manage your membership, track payments, and control your account.</p>
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container" style="max-width:1000px;">
+
+        <!-- ── Account Card ──────────────────────────────────────── -->
+        <div class="fh-form-card mb-4" style="padding:28px 32px;">
+            <div class="d-flex align-items-center gap-4 flex-wrap">
+                <div style="width:72px;height:72px;background:linear-gradient(135deg,var(--fh-green),#1a8a45);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <span style="color:#fff;font-size:1.8rem;font-weight:900;">@Model.User.Name.Substring(0,1).ToUpper()</span>
+                </div>
+                <div class="flex-grow-1">
+                    <h4 class="fw-800 mb-1" style="color:var(--fh-dark);">@Model.User.Name</h4>
+                    <div style="color:var(--fh-muted);font-size:.9rem;margin-bottom:6px;">@Model.User.Email</div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <span style="background:rgba(46,204,113,.12);color:var(--fh-green);border-radius:20px;padding:3px 12px;font-size:.78rem;font-weight:700;">
+                            <i class="fas fa-user-check me-1"></i>@Model.User.Role
+                        </span>
+                        <span style="background:#f1f3f5;color:var(--fh-muted);border-radius:20px;padding:3px 12px;font-size:.78rem;font-weight:600;">
+                            <i class="fas fa-calendar me-1"></i>Member since @Model.User.CreatedAt.ToString("MMM yyyy")
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- ── Membership Section ─────────────────────────────── -->
+            <div class="col-lg-8">
+
+                @if (Model.ActiveRegistrations.Any())
+                {
+                    <h5 class="fw-700 mb-3" style="color:var(--fh-dark);"><i class="fas fa-id-card text-fh-green me-2"></i>Active Membership</h5>
+                    @foreach (var reg in Model.ActiveRegistrations)
+                    {
+                        var plan = reg.MembershipPlan;
+                        <div class="fh-form-card mb-4" style="border:2px solid var(--fh-green);padding:24px 28px;">
+                            <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <h5 class="fw-800 mb-0" style="color:var(--fh-dark);">@plan.Title</h5>
+                                        @if (!string.IsNullOrEmpty(plan.Badge))
+                                        {
+                                            <span style="background:var(--fh-green);color:#fff;border-radius:20px;padding:2px 10px;font-size:.72rem;font-weight:700;">@plan.Badge</span>
+                                        }
+                                    </div>
+                                    <div style="color:var(--fh-muted);font-size:.85rem;">
+                                        <i class="fas fa-circle-check text-fh-green me-1"></i>Active &nbsp;·&nbsp;
+                                        Started @reg.CreatedAt.ToString("dd MMM yyyy") &nbsp;·&nbsp;
+                                        @plan.Duration month@(plan.Duration > 1 ? "s" : "")
+                                    </div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div style="font-size:1.4rem;font-weight:900;color:var(--fh-dark);">
+                                        @(plan.Price == 0 ? "Free" : $"RM {plan.Price:F2}")
+                                    </div>
+                                    <div style="font-size:.78rem;color:var(--fh-muted);">
+                                        @(plan.Price == 0 ? $"/{plan.Duration} months" : $"/ {plan.Duration} month{(plan.Duration > 1 ? "s" : "")}")
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if (plan.FeatureList.Any())
+                            {
+                                <ul class="list-unstyled mb-3" style="font-size:.88rem;">
+                                    @foreach (var f in plan.FeatureList.Take(5))
+                                    {
+                                        <li class="mb-1"><i class="fas fa-check text-fh-green me-2"></i>@f</li>
+                                    }
+                                </ul>
+                            }
+
+                            <div class="d-flex gap-2 flex-wrap mt-3 pt-3" style="border-top:1px solid var(--fh-border);">
+                                <!-- Switch Plan Button -->
+                                <button type="button"
+                                        class="btn-fh-outline"
+                                        style="font-size:.85rem;padding:8px 18px;"
+                                        data-reg-id="@reg.Id"
+                                        data-plan-title="@plan.Title"
+                                        data-plan-price="@plan.Price"
+                                        onclick="openSwitchModal(this)">
+                                    <i class="fas fa-arrows-rotate me-1"></i>Switch Plan
+                                </button>
+                                <!-- Deactivate Button -->
+                                <button type="button"
+                                        class="btn-fh-danger"
+                                        style="font-size:.85rem;padding:8px 18px;"
+                                        data-reg-id="@reg.Id"
+                                        data-plan-title="@plan.Title"
+                                        onclick="openDeactivateModal(this)">
+                                    <i class="fas fa-ban me-1"></i>Deactivate
+                                </button>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="fh-form-card mb-4 text-center" style="padding:40px 28px;">
+                        <i class="fas fa-dumbbell" style="font-size:2.5rem;color:var(--fh-muted);margin-bottom:16px;"></i>
+                        <h6 class="fw-700 mb-2" style="color:var(--fh-dark);">No active membership</h6>
+                        <p style="color:var(--fh-muted);font-size:.9rem;margin-bottom:20px;">Choose a plan to unlock premium video courses, AI coaching, and more.</p>
+                        <a asp-controller="Membership" asp-action="Index" class="btn-fh" style="padding:10px 24px;">
+                            <i class="fas fa-bolt me-1"></i>Browse Plans
+                        </a>
+                    </div>
+                }
+
+                <!-- Past Memberships -->
+                @if (Model.PastRegistrations.Any())
+                {
+                    <h6 class="fw-700 mb-2" style="color:var(--fh-muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;">Past Memberships</h6>
+                    <div class="fh-form-card" style="padding:0;overflow:hidden;">
+                        <table class="table mb-0" style="font-size:.85rem;">
+                            <thead style="background:#f8f9fa;">
+                                <tr>
+                                    <th style="padding:12px 16px;font-weight:700;color:var(--fh-muted);">Plan</th>
+                                    <th style="padding:12px 16px;font-weight:700;color:var(--fh-muted);">Started</th>
+                                    <th style="padding:12px 16px;font-weight:700;color:var(--fh-muted);">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model.PastRegistrations)
+                                {
+                                    <tr>
+                                        <td style="padding:12px 16px;">@r.MembershipPlan.Title</td>
+                                        <td style="padding:12px 16px;color:var(--fh-muted);">@r.CreatedAt.ToString("dd MMM yyyy")</td>
+                                        <td style="padding:12px 16px;">
+                                            <span style="background:#f8d7da;color:#842029;border-radius:6px;padding:2px 8px;font-size:.75rem;font-weight:700;">@r.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <!-- ── Sidebar: Payments & Quick Links ───────────────── -->
+            <div class="col-lg-4">
+                <!-- Payment History -->
+                <h5 class="fw-700 mb-3" style="color:var(--fh-dark);"><i class="fas fa-receipt text-fh-green me-2"></i>Payment History</h5>
+                @if (Model.RecentPayments.Any())
+                {
+                    <div class="fh-form-card" style="padding:0;overflow:hidden;margin-bottom:24px;">
+                        @foreach (var p in Model.RecentPayments)
+                        {
+                            <div style="padding:14px 18px;@(Model.RecentPayments.Last() == p ? "" : "border-bottom:1px solid var(--fh-border);")">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div style="font-size:.85rem;font-weight:700;color:var(--fh-dark);">@p.Method</div>
+                                        <div style="font-size:.75rem;color:var(--fh-muted);">@p.PaidAt.ToString("dd MMM yyyy")</div>
+                                    </div>
+                                    <div style="font-size:.9rem;font-weight:800;color:var(--fh-green);">RM @p.Amount.ToString("F2")</div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(p.TransactionRef))
+                                {
+                                    <div style="font-size:.7rem;color:var(--fh-muted);margin-top:2px;word-break:break-all;">@p.TransactionRef</div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="fh-form-card text-center mb-4" style="padding:24px;">
+                        <i class="fas fa-receipt" style="color:var(--fh-muted);font-size:1.6rem;margin-bottom:8px;display:block;"></i>
+                        <p style="color:var(--fh-muted);font-size:.88rem;margin:0;">No payments yet</p>
+                    </div>
+                }
+
+                <!-- Quick Links -->
+                <h6 class="fw-700 mb-2" style="color:var(--fh-muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;">Quick Links</h6>
+                <div class="d-flex flex-column gap-2">
+                    <a asp-controller="AI" asp-action="Index" class="fh-form-card d-flex align-items-center gap-3" style="padding:14px 16px;text-decoration:none;transition:var(--fh-transition);">
+                        <i class="fas fa-robot text-fh-green"></i>
+                        <span style="color:var(--fh-dark);font-size:.88rem;font-weight:600;">AI Workout & Diet Planner</span>
+                        <i class="fas fa-chevron-right ms-auto" style="color:var(--fh-muted);font-size:.75rem;"></i>
+                    </a>
+                    <a asp-controller="Programs" asp-action="Index" class="fh-form-card d-flex align-items-center gap-3" style="padding:14px 16px;text-decoration:none;transition:var(--fh-transition);">
+                        <i class="fas fa-dumbbell text-fh-green"></i>
+                        <span style="color:var(--fh-dark);font-size:.88rem;font-weight:600;">Browse Programs</span>
+                        <i class="fas fa-chevron-right ms-auto" style="color:var(--fh-muted);font-size:.75rem;"></i>
+                    </a>
+                    <a asp-controller="Events" asp-action="Index" class="fh-form-card d-flex align-items-center gap-3" style="padding:14px 16px;text-decoration:none;transition:var(--fh-transition);">
+                        <i class="fas fa-calendar-star text-fh-green"></i>
+                        <span style="color:var(--fh-dark);font-size:.88rem;font-weight:600;">Upcoming Events</span>
+                        <i class="fas fa-chevron-right ms-auto" style="color:var(--fh-muted);font-size:.75rem;"></i>
+                    </a>
+                    <a asp-controller="Membership" asp-action="Index" class="fh-form-card d-flex align-items-center gap-3" style="padding:14px 16px;text-decoration:none;transition:var(--fh-transition);">
+                        <i class="fas fa-id-card text-fh-green"></i>
+                        <span style="color:var(--fh-dark);font-size:.88rem;font-weight:600;">View All Plans</span>
+                        <i class="fas fa-chevron-right ms-auto" style="color:var(--fh-muted);font-size:.75rem;"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- DEACTIVATE MODAL                                               -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="deactivate-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10600;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:16px;width:440px;max-width:94vw;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.3);">
+        <div style="text-align:center;margin-bottom:20px;">
+            <div style="width:60px;height:60px;background:#fff5f5;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
+                <i class="fas fa-ban" style="font-size:1.6rem;color:#e74c3c;"></i>
+            </div>
+            <h5 style="font-weight:800;margin-bottom:6px;color:var(--fh-dark);">Deactivate Membership?</h5>
+            <p id="deactivate-msg" style="color:var(--fh-muted);font-size:.9rem;margin:0;"></p>
+        </div>
+        <div style="background:#fff5f5;border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:.85rem;color:#c0392b;">
+            <i class="fas fa-triangle-exclamation me-2"></i>
+            You will <strong>immediately lose access</strong> to all membership benefits. This action cannot be undone.
+        </div>
+        <form id="deactivate-form" asp-controller="Membership" asp-action="Deactivate" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="deactivate-reg-id" name="registrationId" value="" />
+            <div class="d-flex gap-3">
+                <button type="button" onclick="closeModal('deactivate-modal')" class="btn-fh-outline flex-grow-1" style="padding:12px;">
+                    Keep Membership
+                </button>
+                <button type="submit" class="btn-fh-danger flex-grow-1" style="padding:12px;">
+                    <i class="fas fa-ban me-1"></i>Yes, Deactivate
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- SWITCH PLAN MODAL                                              -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div id="switch-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10600;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:16px;width:520px;max-width:94vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);">
+        <div style="padding:28px 28px 0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                <h5 style="font-weight:800;color:var(--fh-dark);margin:0;">Switch Plan</h5>
+                <button onclick="closeModal('switch-modal')" style="background:none;border:none;font-size:1.3rem;color:var(--fh-muted);cursor:pointer;">&times;</button>
+            </div>
+            <p id="switch-current-label" style="color:var(--fh-muted);font-size:.88rem;margin-bottom:20px;"></p>
+        </div>
+
+        <div id="switch-plan-list" style="padding:0 28px 28px;">
+            @foreach (var plan in Model.AllPlans)
+            {
+                <div class="switch-plan-option" data-plan-id="@plan.Id" data-plan-title="@plan.Title" data-plan-price="@plan.Price"
+                     style="border:2px solid var(--fh-border);border-radius:12px;padding:16px 18px;margin-bottom:12px;cursor:pointer;transition:all .2s;"
+                     onclick="selectSwitchPlan(this)">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div style="font-weight:800;color:var(--fh-dark);font-size:.95rem;">
+                                @plan.Title
+                                @if (!string.IsNullOrEmpty(plan.Badge))
+                                {
+                                    <span style="background:var(--fh-green);color:#fff;border-radius:20px;padding:1px 8px;font-size:.7rem;font-weight:700;margin-left:6px;">@plan.Badge</span>
+                                }
+                            </div>
+                            <div style="font-size:.82rem;color:var(--fh-muted);margin-top:3px;">@plan.Description</div>
+                        </div>
+                        <div style="text-align:right;flex-shrink:0;margin-left:12px;">
+                            <div style="font-weight:900;font-size:1.05rem;color:var(--fh-dark);">
+                                @(plan.Price == 0 ? "Free" : $"RM {plan.Price:F2}")
+                            </div>
+                            <div style="font-size:.75rem;color:var(--fh-muted);">/@plan.Duration mo</div>
+                        </div>
+                    </div>
+                    <ul style="list-style:none;padding:0;margin:10px 0 0;font-size:.8rem;">
+                        @foreach (var f in plan.FeatureList.Take(3))
+                        {
+                            <li style="color:var(--fh-muted);margin-bottom:2px;"><i class="fas fa-check text-fh-green me-1"></i>@f</li>
+                        }
+                    </ul>
+                    <div class="selected-badge" style="display:none;margin-top:8px;color:var(--fh-green);font-size:.82rem;font-weight:700;">
+                        <i class="fas fa-circle-check me-1"></i>Selected
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Confirmation step -->
+        <div id="switch-confirm-step" style="display:none;padding:0 28px 28px;">
+            <div style="background:#f3ebff;border-radius:10px;padding:16px;margin-bottom:16px;font-size:.88rem;color:#5C2D91;">
+                <i class="fas fa-arrows-rotate me-2"></i>
+                <span id="switch-confirm-msg"></span>
+            </div>
+            <div id="switch-cost-note" style="background:#fff9e6;border-radius:10px;padding:14px;margin-bottom:16px;font-size:.85rem;color:#b8860b;display:none;">
+                <i class="fas fa-credit-card me-2"></i>
+                You will be redirected to the payment page to complete your switch. Your current plan will be deactivated immediately.
+            </div>
+            <div style="background:#e8f5e9;border-radius:10px;padding:14px;margin-bottom:20px;font-size:.85rem;color:#1a5c2e;">
+                <i class="fas fa-info-circle me-2"></i>
+                Your current plan will be <strong>deactivated</strong> and you'll be enrolled in the new plan right away.
+            </div>
+            <form id="switch-form" asp-controller="Membership" asp-action="Switch" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="switch-from-reg-id" name="fromRegistrationId" value="" />
+                <input type="hidden" id="switch-to-plan-id" name="toPlanId" value="" />
+                <div class="d-flex gap-3">
+                    <button type="button" onclick="backToSwitchList()" class="btn-fh-outline flex-grow-1" style="padding:12px;">
+                        <i class="fas fa-arrow-left me-1"></i>Back
+                    </button>
+                    <button type="submit" class="btn-fh flex-grow-1" style="padding:12px;">
+                        <i class="fas fa-arrows-rotate me-1"></i>Confirm Switch
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+/* ── Modal helpers ── */
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+document.addEventListener('click', function(e) {
+    if (e.target.id === 'deactivate-modal') closeModal('deactivate-modal');
+    if (e.target.id === 'switch-modal') closeModal('switch-modal');
+});
+
+/* ── Deactivate ── */
+function openDeactivateModal(btn) {
+    var regId     = btn.dataset.regId;
+    var planTitle = btn.dataset.planTitle;
+    document.getElementById('deactivate-reg-id').value = regId;
+    document.getElementById('deactivate-msg').textContent =
+        'You are about to deactivate your "' + planTitle + '" membership.';
+    openModal('deactivate-modal');
+}
+
+/* ── Switch ── */
+var _switchRegId = null;
+var _selectedPlanEl = null;
+
+function openSwitchModal(btn) {
+    _switchRegId = btn.dataset.regId;
+    var planTitle = btn.dataset.planTitle;
+    document.getElementById('switch-current-label').textContent =
+        'You are currently on "' + planTitle + '". Select a plan below to switch.';
+    // Reset state
+    document.getElementById('switch-plan-list').style.display = 'block';
+    document.getElementById('switch-confirm-step').style.display = 'none';
+    if (_selectedPlanEl) {
+        _selectedPlanEl.style.borderColor = 'var(--fh-border)';
+        _selectedPlanEl.querySelector('.selected-badge').style.display = 'none';
+        _selectedPlanEl = null;
+    }
+    openModal('switch-modal');
+}
+
+function selectSwitchPlan(el) {
+    // Deselect previous
+    document.querySelectorAll('.switch-plan-option').forEach(function(o) {
+        o.style.borderColor = 'var(--fh-border)';
+        o.querySelector('.selected-badge').style.display = 'none';
+    });
+    // Select this
+    el.style.borderColor = 'var(--fh-green)';
+    el.querySelector('.selected-badge').style.display = 'block';
+    _selectedPlanEl = el;
+
+    var planId    = el.dataset.planId;
+    var planTitle = el.dataset.planTitle;
+    var planPrice = parseFloat(el.dataset.planPrice);
+
+    // Show confirm step after short delay
+    setTimeout(function() {
+        document.getElementById('switch-plan-list').style.display = 'none';
+        document.getElementById('switch-confirm-step').style.display = 'block';
+        document.getElementById('switch-from-reg-id').value = _switchRegId;
+        document.getElementById('switch-to-plan-id').value  = planId;
+        document.getElementById('switch-confirm-msg').textContent =
+            'Switch to "' + planTitle + '" for ' + (planPrice === 0 ? 'Free' : 'RM ' + planPrice.toFixed(2)) + '?';
+        var costNote = document.getElementById('switch-cost-note');
+        costNote.style.display = planPrice > 0 ? 'block' : 'none';
+    }, 180);
+}
+
+function backToSwitchList() {
+    document.getElementById('switch-confirm-step').style.display = 'none';
+    document.getElementById('switch-plan-list').style.display = 'block';
+}
+</script>
+}

@@ -1,0 +1,53 @@
+@{ ViewData["Title"] = "Payment Successful"; }
+
+<div style="min-height:calc(100vh - 72px);background:linear-gradient(135deg, #0d1117 0%, #1a1f36 60%, #1e3a2f 100%);display:flex;align-items:center;padding:60px 20px;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 text-center">
+                <!-- Animated Check -->
+                <div style="display:inline-flex;width:100px;height:100px;background:rgba(46,204,113,.15);border-radius:50%;align-items:center;justify-content:center;margin-bottom:28px;animation:pop .4s ease;">
+                    <i class="fas fa-check text-fh-green" style="font-size:2.8rem;"></i>
+                </div>
+
+                <h1 style="color:#fff;font-weight:900;font-size:2.2rem;margin-bottom:12px;">Payment Successful!</h1>
+                <p style="color:rgba(255,255,255,.7);font-size:1.05rem;margin-bottom:36px;">
+                    Welcome to FitnessHub! Your membership is now active.
+                    A confirmation has been sent to your email.
+                </p>
+
+                <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px;margin-bottom:36px;text-align:left;">
+                    <h6 style="color:rgba(255,255,255,.5);font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px;">Transaction Details</h6>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color:rgba(255,255,255,.6);">Plan</span>
+                        <span style="color:#fff;font-weight:600;">@ViewBag.PlanTitle</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color:rgba(255,255,255,.6);">Amount Paid</span>
+                        <span style="color:var(--fh-green);font-weight:700;">RM @ViewBag.Amount</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color:rgba(255,255,255,.6);">Method</span>
+                        <span style="color:#fff;font-weight:600;">@ViewBag.Method</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span style="color:rgba(255,255,255,.6);">Reference</span>
+                        <span style="color:#fff;font-weight:600;font-size:.85rem;">@ViewBag.TransactionRef</span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    <a asp-controller="AI" asp-action="Index" class="btn-fh">
+                        <i class="fas fa-robot"></i> Generate AI Plan
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="btn-fh-light">
+                        <i class="fas fa-home"></i> Go Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@@keyframes pop { 0%{transform:scale(.5);opacity:0} 80%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+</style>

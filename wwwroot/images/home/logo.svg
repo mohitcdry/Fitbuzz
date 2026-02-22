@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="40" viewBox="0 0 180 40">
+  <!-- Dumbbell icon -->
+  <g fill="#2ecc71">
+    <!-- left weight -->
+    <rect x="4" y="10" width="7" height="20" rx="3"/>
+    <!-- bar -->
+    <rect x="11" y="17" width="18" height="6" rx="2"/>
+    <!-- right weight -->
+    <rect x="29" y="10" width="7" height="20" rx="3"/>
+    <!-- center grip -->
+    <rect x="16" y="15" width="8" height="10" rx="2" fill="#25a25a"/>
+  </g>
+  <!-- Text -->
+  <text x="44" y="26" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="17" fill="#ffffff" letter-spacing="-0.3">APU </text>
+  <text x="87" y="26" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="17" fill="#2ecc71" letter-spacing="-0.3">FitnessHub</text>
+</svg>

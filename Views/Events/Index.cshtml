@@ -1,0 +1,72 @@
+@model IEnumerable<FitnessHub.Models.Event>
+@{ ViewData["Title"] = "Events"; }
+
+<section class="fh-page-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb" style="background:transparent;padding:0;">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" style="color:rgba(255,255,255,.6);">Home</a></li>
+                <li class="breadcrumb-item active" style="color:#fff;">Events</li>
+            </ol>
+        </nav>
+        <h1>Upcoming <span>Events</span></h1>
+        <p>Join our community events, competitions, and workshops to challenge yourself and grow together.</p>
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-xmark text-fh-green" style="font-size:3rem;opacity:.4;"></i>
+                <p class="mt-3 text-muted">No upcoming events. Stay tuned!</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var ev in Model)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="fh-card h-100">
+                            <div class="card-img-wrap" style="position:relative;">
+                                <img src="@(string.IsNullOrEmpty(ev.ImageUrl) ? "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80" : ev.ImageUrl)"
+                                     alt="@ev.Title" loading="lazy"
+                                     onerror="this.src='https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80'" />
+                                <div class="position-absolute top-0 end-0 m-3" style="background:var(--fh-dark);border-radius:10px;padding:8px 14px;text-align:center;min-width:52px;">
+                                    <div style="font-size:.7rem;color:var(--fh-green);font-weight:700;text-transform:uppercase;">@ev.Date.ToString("MMM")</div>
+                                    <div style="font-size:1.4rem;color:#fff;font-weight:900;line-height:1;">@ev.Date.Day</div>
+                                </div>
+                            </div>
+                            <div class="card-body p-4 d-flex flex-column">
+                                <h5 class="fw-700 mb-2" style="color:var(--fh-dark);">@ev.Title</h5>
+                                <p class="text-muted flex-grow-1" style="font-size:.9rem;line-height:1.6;">@ev.Description</p>
+                                <div class="d-flex flex-column gap-1 mt-3 mb-4" style="font-size:.82rem;color:var(--fh-muted);">
+                                    <span><i class="fas fa-map-marker-alt text-fh-green me-2"></i>@ev.Location</span>
+                                    <span><i class="fas fa-clock text-fh-green me-2"></i>@ev.Date.ToString("dddd, d MMMM yyyy")</span>
+                                </div>
+                                <div class="mt-auto">
+                                    <a asp-controller="Membership" asp-action="Index" class="btn-fh w-100 justify-content-center" style="padding:10px;font-size:.9rem;">
+                                        <i class="fas fa-calendar-check"></i> Register Now
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="fh-cta">
+    <div class="container text-center">
+        <h2 style="font-weight:900;color:#fff;font-size:2.2rem;margin-bottom:16px;">Never Miss an Event</h2>
+        <p style="color:rgba(255,255,255,.8);font-size:1.05rem;margin-bottom:32px;">Become a member and get early access to all events and exclusive discounts.</p>
+        <a asp-controller="Membership" asp-action="Index" class="btn-fh-light">
+            <i class="fas fa-star"></i> Become a Member
+        </a>
+    </div>
+</section>
